@@ -3,24 +3,23 @@
 //! The contract these fixtures pin is specified in
 //! `docs/notes/stream-json-contract.md`; each test names the section it pins.
 //! Golden fixtures are version-pinned like the transcript captures
-//! (`tests/fixtures/transcript_v2.1.*.jsonl`): the `v2.1.333` in the filename
+//! (`tests/fixtures/transcript_v2.1.*.jsonl`): the `v2.1.335` in the filename
 //! is the pinned Claude Code version from
 //! `docs/notes/claude-contract-probes.md`. The record envelopes were
-//! re-measured against live claude 2.1.333 on 2026-12-01: one authenticated,
+//! re-measured against live claude 2.1.335 on 2026-12-03: one authenticated,
 //! sandboxed claude-print PTY capture (34 records) completed with no `result`
 //! record, no CR or blank lines, and stdout
 //! byte-identical to its transcript. This pin's record-type set matched the prior
-//! pin with no new assistant-record deltas and one request-observability
-//! addition: the
+//! pin with no new assistant-record deltas: the
 //! `api-request-shape`/`api-request-blob`/`api-request` request-observability
 //! trio stands (exactly once per turn); `api-request-shape`'s `shape`
 //! field remains an object (the system prompt texts plus the tool objects)
 //! and `api-request-blob`'s `message` field remains an
 //! object (`role` plus `content` blocks), and the
 //! `environment` attachment's snapshot still drops `scratchpadDirectory`;
-//! the live `api-request` record additionally carried `echoWireToolInputs`
-//! (`false`) and a `thread` object (`{"type":"none"}`) the prior golden
-//! record lacks (recorded in this family); `attachment:prompt_snapshot` carries tool
+//! the live `api-request` record again carried `echoWireToolInputs`
+//! (`false`) and a `thread` object (`{"type":"none"}`), as recorded in the
+//! 2.1.333 family; `attachment:prompt_snapshot` carries tool
 //! schema objects (the second snapshot, which also carries `cliPrefix`), and
 //! `agent_listing_delta` with
 //! `builtInPluginTypes`, and
@@ -28,8 +27,9 @@
 //! `{}` again (no `rendered`/`renderedRole` envelope keys), and the capture
 //! cwd was not a git repo, so it does not settle the
 //! conditional `gitStatus` shape. No live `ai-title` records occurred this
-//! run (the count varies run-to-run; the 2.1.330 capture had none, the
-//! 2.1.331 and 2.1.332 captures had two) and the retained forwarding case
+//! run (the count varies run-to-run; the 2.1.330 and 2.1.333 captures had
+//! none, the 2.1.331 and 2.1.332 captures had two) and the retained
+//! forwarding case
 //! is re-versioned in this family.
 //! No `session-owner`, `mcp_instructions_delta`, `credential_org`, or
 //! `deferred_tools_record` records
@@ -41,22 +41,21 @@
 //! forwarding case is not in this family), `last-prompt`, and `cost-state`
 //! records flowing — the standing envelope set, plus `environment`, `model`,
 //! and `total_tokens_reminder` attachments. The family
-//! sanitizes the live 2.1.333 sequence — using the live assistant records (a
+//! sanitizes the live 2.1.335 sequence — using the live assistant records (a
 //! thinking + text split pair sharing one `message.id`, distinct `uuid`s; the
 //! text member is the representative, and its envelope carries
 //! `requestRef`, `promptCacheRequested` (`"5m"`), `effort`/`perTurnEffort`,
 //! `requestedModel`, `madeBy`, and `serverClassifierRequest` — key-for-key
-//! the 2.1.332 sample; the live usage counts are retained) as the
+//! the 2.1.333 sample; the live usage counts are retained) as the
 //! representative. A live `thinking` record occurred (the split pair's first
 //! member, envelope `thinkingDisplay` `"updates"` and
-//! `thinkingDurationMs` `378`) and replaces the retained 2.1.327 thinking
+//! `thinkingDurationMs` `246`) and replaces the retained 2.1.333 thinking
 //! representative beside the verbatim 2.1.282 history block (a tool-use
 //! record with `wireToolInputs` and the message-level
 //! `requestId`/`container` envelope). The live `cost-state` records carried
-//! two `modelUsage` entries — `claude-sonnet-4-6` plus this host's glm
-//! title-class model — and the title-model entry is dropped per the 2.1.317
-//! single-model convention, keeping the live `hasUnknownModelCost` flag
-//! (true this run) so the total/entry gap stays internally explained;
+//! a single `claude-sonnet-4-6` `modelUsage` entry — no title-model entry
+//! this run, so the 2.1.317 single-model convention had nothing to drop and
+//! the live `hasUnknownModelCost` flag is false this run;
 //! the capture ran without permission skipping, so the
 //! `permission-mode`/user records carry the live `auto` permission mode.
 //! The fixture carries representative samples.
@@ -64,18 +63,18 @@
 //! (claudepr-b590e46d: `thinking` blocks and split assistant records sharing a
 //! `message.id` observed live); the prior `v2.1.270`, `v2.1.282`, `v2.1.288`,
 //! `v2.1.301`, `v2.1.302`, `v2.1.303`, `v2.1.307`, `v2.1.309`, `v2.1.311`,
-//! `v2.1.312`, `v2.1.316`, `v2.1.317`, `v2.1.318`, `v2.1.321`, `v2.1.322`, `v2.1.323`, `v2.1.325`, `v2.1.326`, `v2.1.327`, `v2.1.330`, `v2.1.331`, and `v2.1.332` families are retained in
+//! `v2.1.312`, `v2.1.316`, `v2.1.317`, `v2.1.318`, `v2.1.321`, `v2.1.322`, `v2.1.323`, `v2.1.325`, `v2.1.326`, `v2.1.327`, `v2.1.330`, `v2.1.331`, `v2.1.332`, and `v2.1.333` families are retained in
 //! `tests/fixtures/` as measurement history.
 //!
 //! What the golden pairs pin, and why each file exists:
 //!
-//! * `stream_json_golden_v2.1.333.input.jsonl` — a PTY-shaped transcript (the
+//! * `stream_json_golden_v2.1.335.input.jsonl` — a PTY-shaped transcript (the
 //!   shape `claude-print` actually tails: `mode`/`user`/`assistant`/`system`/
 //!   auxiliary records, NO `result` record) carrying instances of the
-//!   byte-level cases the contract calls out: a 2.1.333 `mode` record
+//!   byte-level cases the contract calls out: a 2.1.335 `mode` record
 //!   (introduced in 2.1.282), a live `turn_duration` record, the `api-request`
 //!   record trio, compact JSON, spaced JSON (no re-serialization), unicode
-//!   text, live 2.1.333 assistant records (the thinking + text split pair)
+//!   text, live 2.1.335 assistant records (the thinking + text split pair)
 //!   beside the retained 2.1.282 history block, split
 //!   assistant records sharing a `message.id` (forwarded verbatim, no dedup),
 //!   and a blank line (dropped). This family carries no
@@ -83,11 +82,11 @@
 //!   described in `docs/notes/stream-json-contract.md` §2 but has not been
 //!   exercised by the active golden family since the v2.1.314 pin (the
 //!   retained v2.1.312 family still carries the CR case).
-//! * `stream_json_golden_v2.1.333.expected.jsonl` — the exact stdout bytes a
+//! * `stream_json_golden_v2.1.335.expected.jsonl` — the exact stdout bytes a
 //!   full replay must produce: input minus the blank line (the framing
 //!   transform also trims a trailing CR per forwarded line; this family has
 //!   none), every line LF-terminated.
-//! * `stream_json_golden_v2.1.333.errors.jsonl` — the exact bytes of the two
+//! * `stream_json_golden_v2.1.335.errors.jsonl` — the exact bytes of the two
 //!   synthesized `result` error objects: the session-error line written to
 //!   stdout (line 1) and the config-error line written to stderr (line 2).
 //!
@@ -109,15 +108,15 @@ use claude_print::emitter::{
 };
 use claude_print::error::ClaudePrintError;
 
-const INPUT: &str = include_str!("fixtures/stream_json_golden_v2.1.333.input.jsonl");
-const EXPECTED: &str = include_str!("fixtures/stream_json_golden_v2.1.333.expected.jsonl");
-const ERRORS: &str = include_str!("fixtures/stream_json_golden_v2.1.333.errors.jsonl");
+const INPUT: &str = include_str!("fixtures/stream_json_golden_v2.1.335.input.jsonl");
+const EXPECTED: &str = include_str!("fixtures/stream_json_golden_v2.1.335.expected.jsonl");
+const ERRORS: &str = include_str!("fixtures/stream_json_golden_v2.1.335.errors.jsonl");
 const CAPTURE_V233: &str = include_str!("fixtures/transcript_v2.1.233.jsonl");
 
 /// The claude version stamped into the golden error objects — the pinned
 /// version from `docs/notes/claude-contract-probes.md`, in the same
 /// `<x.y.z> (Claude Code)` form `resolve_claude_version` records.
-const GOLDEN_CLAUDE_VERSION: &str = "2.1.333 (Claude Code)";
+const GOLDEN_CLAUDE_VERSION: &str = "2.1.335 (Claude Code)";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
