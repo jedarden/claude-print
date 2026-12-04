@@ -64,7 +64,7 @@
 
 set -u
 
-PROBE_ROOT="$(mktemp -d /tmp/ccprobe-edge-XXXXXX)"
+PROBE_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/ccprobe-edge-XXXXXX")"
 PROJ="$PROBE_ROOT/proj"
 LOG="$PROBE_ROOT/firings.log"
 SANDBOX_HOME="$PROBE_ROOT/home"

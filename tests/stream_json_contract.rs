@@ -1,100 +1,21 @@
 //! Golden compatibility tests for the stream-json output contract.
 //!
-//! The contract these fixtures pin is specified in
-//! `docs/notes/stream-json-contract.md`; each test names the section it pins.
-//! Golden fixtures are version-pinned like the transcript captures
-//! (`tests/fixtures/transcript_v2.1.*.jsonl`): the `v2.1.335` in the filename
-//! is the pinned Claude Code version from
-//! `docs/notes/claude-contract-probes.md`. The record envelopes were
-//! re-measured against live claude 2.1.335 on 2026-12-03: one authenticated,
-//! sandboxed claude-print PTY capture (34 records) completed with no `result`
-//! record, no CR or blank lines, and stdout
-//! byte-identical to its transcript. This pin's record-type set matched the prior
-//! pin with no new assistant-record deltas: the
-//! `api-request-shape`/`api-request-blob`/`api-request` request-observability
-//! trio stands (exactly once per turn); `api-request-shape`'s `shape`
-//! field remains an object (the system prompt texts plus the tool objects)
-//! and `api-request-blob`'s `message` field remains an
-//! object (`role` plus `content` blocks), and the
-//! `environment` attachment's snapshot still drops `scratchpadDirectory`;
-//! the live `api-request` record again carried `echoWireToolInputs`
-//! (`false`) and a `thread` object (`{"type":"none"}`), as recorded in the
-//! 2.1.333 family; `attachment:prompt_snapshot` carries tool
-//! schema objects (the second snapshot, which also carries `cliPrefix`), and
-//! `agent_listing_delta` with
-//! `builtInPluginTypes`, and
-//! `skill_listing` with `digests`; `session_context.context` arrived empty
-//! `{}` again (no `rendered`/`renderedRole` envelope keys), and the capture
-//! cwd was not a git repo, so it does not settle the
-//! conditional `gitStatus` shape. No live `ai-title` records occurred this
-//! run (the count varies run-to-run; the 2.1.330 and 2.1.333 captures had
-//! none, the 2.1.331 and 2.1.332 captures had two) and the retained
-//! forwarding case
-//! is re-versioned in this family.
-//! No `session-owner`, `mcp_instructions_delta`, `credential_org`, or
-//! `deferred_tools_record` records
-//! occurred in this capture — those forwarding cases stay in the sanitized
-//! family from the prior captures, re-versioned. The capture again observed
-//! `permission-mode`, `atis-latch`, `file-history-snapshot`, `attachment`
-//! (including `date`, `remote_session_change`, `deferred_tools_delta`, and
-//! `auto_mode` live again; no live `hook_success` occurred — that
-//! forwarding case is not in this family), `last-prompt`, and `cost-state`
-//! records flowing — the standing envelope set, plus `environment`, `model`,
-//! and `total_tokens_reminder` attachments. The family
-//! sanitizes the live 2.1.335 sequence — using the live assistant records (a
-//! thinking + text split pair sharing one `message.id`, distinct `uuid`s; the
-//! text member is the representative, and its envelope carries
-//! `requestRef`, `promptCacheRequested` (`"5m"`), `effort`/`perTurnEffort`,
-//! `requestedModel`, `madeBy`, and `serverClassifierRequest` — key-for-key
-//! the 2.1.333 sample; the live usage counts are retained) as the
-//! representative. A live `thinking` record occurred (the split pair's first
-//! member, envelope `thinkingDisplay` `"updates"` and
-//! `thinkingDurationMs` `246`) and replaces the retained 2.1.333 thinking
-//! representative beside the verbatim 2.1.282 history block (a tool-use
-//! record with `wireToolInputs` and the message-level
-//! `requestId`/`container` envelope). The live `cost-state` records carried
-//! a single `claude-sonnet-4-6` `modelUsage` entry — no title-model entry
-//! this run, so the 2.1.317 single-model convention had nothing to drop and
-//! the live `hasUnknownModelCost` flag is false this run;
-//! the capture ran without permission skipping, so the
-//! `permission-mode`/user records carry the live `auto` permission mode.
-//! The fixture carries representative samples.
-//! The envelope set was previously re-measured against 2.1.282 on 2026-09-25
-//! (claudepr-b590e46d: `thinking` blocks and split assistant records sharing a
-//! `message.id` observed live); the prior `v2.1.270`, `v2.1.282`, `v2.1.288`,
-//! `v2.1.301`, `v2.1.302`, `v2.1.303`, `v2.1.307`, `v2.1.309`, `v2.1.311`,
-//! `v2.1.312`, `v2.1.316`, `v2.1.317`, `v2.1.318`, `v2.1.321`, `v2.1.322`, `v2.1.323`, `v2.1.325`, `v2.1.326`, `v2.1.327`, `v2.1.330`, `v2.1.331`, `v2.1.332`, and `v2.1.333` families are retained in
-//! `tests/fixtures/` as measurement history.
-//!
-//! What the golden pairs pin, and why each file exists:
-//!
-//! * `stream_json_golden_v2.1.335.input.jsonl` — a PTY-shaped transcript (the
-//!   shape `claude-print` actually tails: `mode`/`user`/`assistant`/`system`/
-//!   auxiliary records, NO `result` record) carrying instances of the
-//!   byte-level cases the contract calls out: a 2.1.335 `mode` record
-//!   (introduced in 2.1.282), a live `turn_duration` record, the `api-request`
-//!   record trio, compact JSON, spaced JSON (no re-serialization), unicode
-//!   text, live 2.1.335 assistant records (the thinking + text split pair)
-//!   beside the retained 2.1.282 history block, split
-//!   assistant records sharing a `message.id` (forwarded verbatim, no dedup),
-//!   and a blank line (dropped). This family carries no
-//!   CRLF-terminated line — the CR-trim half of the framing transform is
-//!   described in `docs/notes/stream-json-contract.md` §2 but has not been
-//!   exercised by the active golden family since the v2.1.314 pin (the
-//!   retained v2.1.312 family still carries the CR case).
-//! * `stream_json_golden_v2.1.335.expected.jsonl` — the exact stdout bytes a
-//!   full replay must produce: input minus the blank line (the framing
-//!   transform also trims a trailing CR per forwarded line; this family has
-//!   none), every line LF-terminated.
-//! * `stream_json_golden_v2.1.335.errors.jsonl` — the exact bytes of the two
-//!   synthesized `result` error objects: the session-error line written to
-//!   stdout (line 1) and the config-error line written to stderr (line 2).
-//!
-//! Byte-level guarantees (verbatim forwarding, ordering, no duplication, no
-//! filtering by record type) are pinned by comparing the reader's stdout
-//! against the expected fixture EXACTLY — any re-serialization, reorder,
-//! drop, or duplicate shows up as a byte diff to a committed file, visible in
-//! review.
+//! The contract is specified in `docs/notes/stream-json-contract.md`.
+//! This family is pinned to Claude Code 2.1.336, measured 2026-12-04 with an
+//! authenticated sandboxed claude-print PTY session. Its 41 live records were
+//! byte-identical between stdout and the transcript, with no `result`, CR, or
+//! blank records. The sanitized input uses those live envelopes, including
+//! two new `data-flow-records` entries and an assistant record with the new
+//! `requestId` and `dataFlowOn` fields. `prompt_snapshot` also carried
+//! `cutAtBoundary`. The prior `api-request` and `cost-state` top-level
+//! envelopes remain represented. Four forwarding cases absent from this
+//! one-turn capture (`mcp_instructions_delta`, `deferred_tools_record`, a
+//! thinking assistant, and a tool-use assistant) are retained from historical
+//! captures and re-versioned in the fixture. The input adds one blank line,
+//! one spaced JSON line, and sanitized Unicode text to pin framing and
+//! byte-for-byte forwarding; expected bytes remove only the blank line.
+//! The two golden errors were generated through the production `emit_error`
+//! path and are checked against it below.
 
 use std::fs::File;
 use std::io::Write;
@@ -108,15 +29,15 @@ use claude_print::emitter::{
 };
 use claude_print::error::ClaudePrintError;
 
-const INPUT: &str = include_str!("fixtures/stream_json_golden_v2.1.335.input.jsonl");
-const EXPECTED: &str = include_str!("fixtures/stream_json_golden_v2.1.335.expected.jsonl");
-const ERRORS: &str = include_str!("fixtures/stream_json_golden_v2.1.335.errors.jsonl");
+const INPUT: &str = include_str!("fixtures/stream_json_golden_v2.1.336.input.jsonl");
+const EXPECTED: &str = include_str!("fixtures/stream_json_golden_v2.1.336.expected.jsonl");
+const ERRORS: &str = include_str!("fixtures/stream_json_golden_v2.1.336.errors.jsonl");
 const CAPTURE_V233: &str = include_str!("fixtures/transcript_v2.1.233.jsonl");
 
 /// The claude version stamped into the golden error objects — the pinned
 /// version from `docs/notes/claude-contract-probes.md`, in the same
 /// `<x.y.z> (Claude Code)` form `resolve_claude_version` records.
-const GOLDEN_CLAUDE_VERSION: &str = "2.1.335 (Claude Code)";
+const GOLDEN_CLAUDE_VERSION: &str = "2.1.336 (Claude Code)";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -187,8 +108,8 @@ fn byte_offset_after_lines(bytes: &[u8], n: usize) -> usize {
 
 /// The expected bytes for a replay that starts at the snapshot offset after
 /// the first `n` input lines: the first `n` lines of the expected fixture
-/// correspond to the first `n` input lines (the blank input line is line 43,
-/// well past the offsets these tests skip from), so skipping is line-aligned
+/// correspond to the first `n` input lines (the blank input line follows the first three records,
+/// so it is dropped before comparison), so skipping is line-aligned
 /// between the two files.
 fn expected_from_line(n: usize) -> Vec<u8> {
     EXPECTED.as_bytes()[byte_offset_after_lines(EXPECTED.as_bytes(), n)..].to_vec()
