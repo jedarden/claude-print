@@ -16,7 +16,7 @@
 //! two the re-pins had left unrepeated, re-measured 2026-09-25, plus the
 //! relay-hook timeout-enforcement arm added 2026-09-26 (claudepr-352cf1df) —
 //! `scripts/probe-stop-edge-contracts.sh`); the observed values are pinned in
-//! `tests/fixtures/claude_contracts_v2.1.336.json` and documented in
+//! `tests/fixtures/claude_contracts_v2.1.337.json` and documented in
 //! `docs/notes/claude-contract-probes.md`.
 //!
 //! The always-on tests below assert that what claude-print *does* (child argv,
@@ -47,7 +47,7 @@ use claude_print::hook::HookInstaller;
 use claude_print::session::{LaunchOptions, Session};
 use serde::Deserialize;
 
-const FIXTURE: &str = include_str!("fixtures/claude_contracts_v2.1.336.json");
+const FIXTURE: &str = include_str!("fixtures/claude_contracts_v2.1.337.json");
 const DOC: &str = include_str!("../docs/notes/claude-contract-probes.md");
 
 /// The measured contracts, as recorded by the probe run.
@@ -382,7 +382,7 @@ fn fixture_pins_measured_contracts() {
     );
     assert!(
         !f.contracts.setting_sources_none_accepted,
-        "PO-2 fallback spelling rejected by claude 2.1.336"
+        "PO-2 fallback spelling rejected by claude 2.1.337"
     );
     assert_eq!(
         f.contracts
