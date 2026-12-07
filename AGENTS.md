@@ -23,7 +23,7 @@ cargo build
 # Musl release (static binary for deployment)
 cargo build --target x86_64-unknown-linux-musl --release
 
-# Tests  (intercepted by ~/.local/bin/cargo — submits to iad-ci when repo is clean)
+# Tests  (intercepted by ~/.local/bin/cargo — submits remote rust-verify when repo is clean)
 cargo test
 
 # Unit tests only (no binary compilation required)
@@ -67,7 +67,7 @@ into one string (`TEST_ARGS="${*:2}"` drops the quoting), and the
 (`cargo test $TEST_ARGS`), so the literal `*` glob-expands to the clone's
 top-level files — `error: unexpected argument 'Cargo.toml' found` (verified
 2026-09-24, claudepr-07a82368). A clean checkout is precisely the case that
-offloads to iad-ci, so the wildcard fails exactly where a fleet agent
+offloads to remote `rust-verify`, so the wildcard fails exactly where a fleet agent
 following this doc would run it. `cargo test --tests` selects every test
 target (unit + integration, no doctests) with nothing to quote, identically
 under stock and wrapped Cargo; a single target remains
@@ -136,8 +136,12 @@ build on any new hardcode — without it, a test that pins
 hosts, so nothing that runs on a fresh checkout could ever catch it.
 
 The `cargo` wrapper at `~/.local/bin/cargo` auto-submits to the `rust-verify`
-WorkflowTemplate on `iad-ci` when there are no uncommitted changes and the repo has
-a remote. It falls back to a cgroup-limited local run otherwise.
+WorkflowTemplate when there are no uncommitted changes and the repo has
+a remote. It falls back to a cgroup-limited local run otherwise. iad-ci, the
+former remote, is retired (unschedulable since 2026-11-30, hard stop
+2026-12-08); the client is being retargeted to the ardenone-cluster Argo
+Workflows `ci` lane's authenticated `/ci-run` endpoint (2026-12-07). Read-only
+status there: `kubectl --server=http://traefik-ardenone-cluster:8001 -n ci get workflows`.
 
 ### Verification execution modes
 
@@ -168,7 +172,7 @@ lines of a fenced `verified:` block — those lines are shell-executed
 verbatim, so an annotation like `exit=0 (remote, complete)` on a command
 line is a parse error that fails the gate, not evidence. Commands stay bare;
 the mode travels in the surrounding prose — "complete, both legs, remote on
-iad-ci", or "targeted: `--test docs_build_commands`, local fallback".
+the ci lane", or "targeted: `--test docs_build_commands`, local fallback".
 Both the guidance and its guard landed together (claudepr-39f53ae4; pinned
 by `tests/docs_build_commands.rs`). The executable check for recorded evidence
 is `scripts/check-verification-evidence.sh` (claudepr-b33daedf, pinned by

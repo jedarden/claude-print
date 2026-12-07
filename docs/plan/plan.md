@@ -1549,11 +1549,11 @@ Unresolved questions are mapped to the phase they block. Each MUST be resolved b
 
 ### Overview
 
-`claude-print` ships as a static musl binary. All CI/CD runs on Argo Workflows in the `iad-ci` cluster. GitHub Actions are disabled — never re-enable them.
+`claude-print` ships as a static musl binary. All CI/CD runs on Argo Workflows. GitHub Actions are disabled — never re-enable them.
 
-WorkflowTemplate location: `jedarden/declarative-config → k8s/iad-ci/argo-workflows/claude-print-ci.yaml`
+**CI host change (2026-12-07):** the original host, iad-ci, is retired (unschedulable since 2026-11-30, hard stop 2026-12-08 17:00 CT); nothing should depend on it. CI moves to the Argo Workflows `ci` lane on ardenone-cluster (namespace `ci`; shared templates vendored under `declarative-config/k8s/ardenone-cluster/ci/`; trigger is the shared `argo-events/ci-generic-sensor.yml` via the Forgejo push webhook `https://webhooks-ardenone-cluster.ardenone.com/ci-push`; read-only status `kubectl --server=http://traefik-ardenone-cluster:8001 -n ci get workflows`). `claude-print-ci` is `declarative-config/docs/spot-exit/ci-move-list.md` row 33: mostly COVERED-BY `rust-verify`, signing/contract-status steps **NEEDS-PORT on ardenone-cluster**, tracked by `declarat-33d4f455`. The iad-ci details below are the original design, kept as history.
 
-ArgoCD app `argo-workflows-ns-iad-ci` auto-syncs on push to `declarative-config`.
+Original WorkflowTemplate location (iad-ci, retired): `jedarden/declarative-config → k8s/iad-ci/argo-workflows/claude-print-ci.yaml`, synced by ArgoCD app `argo-workflows-ns-iad-ci`.
 
 ### WorkflowTemplate: `claude-print-ci`
 
@@ -1627,6 +1627,8 @@ Asset naming convention: `claude-print-x86_64-linux` and `mock_claude-x86_64-lin
 Tags follow semver: `v<MAJOR>.<MINOR>.<PATCH>`. Tags are pushed manually (`git tag vX.Y.Z && git push origin vX.Y.Z`). The workflow is submitted manually or via Argo Events webhook on tag push (out of scope for v1.0; manual workflow submission is sufficient for initial releases).
 
 ### Submitting CI Manually
+
+> Retired with iad-ci: the recipe below targets the retired cluster's kubeconfig. There is no agent write path to the ardenone-cluster `ci` lane; runs come from its webhook triggers once ported (row 33, `declarat-33d4f455`).
 
 ```bash
 kubectl --kubeconfig=/home/coding/.kube/iad-ci.kubeconfig create -f - <<EOF
