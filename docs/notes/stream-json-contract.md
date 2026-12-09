@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Pinned by** | `tests/stream_json_contract.rs` against the `tests/fixtures/stream_json_golden_v2.1.339.{input,expected,errors}.jsonl` triple |
+| **Pinned by** | `tests/stream_json_contract.rs` against the `tests/fixtures/stream_json_golden_v2.1.340.{input,expected,errors}.jsonl` triple |
 | **Implementation** | `src/emitter.rs` (the reader thread: `spawn_stream_json_reader_bound_to`, `tail_loop`, `StreamJsonHandle`), spawned and drained by `src/session.rs`; error objects by `emit_error` |
 | **Summarized by** | `docs/notes/output-format-contracts.md` §`stream-json` mode and the README — this document is the normative deep-dive; where they differ, this document wins |
-| **Provenance** | bead claudepr-6b587922 (2026-09-25); binding design bead claudepr-a927ec0c; first-output credit bead claudepr-33fdf4ed; re-measured and re-pinned to 2.1.282 by claudepr-b590e46d; re-measured and re-pinned to 2.1.288 by claudepr-cb9dcf25 (2026-10-02); re-measured and re-pinned to 2.1.289 by claudepr-9e054b3d (2026-10-04); re-measured and re-pinned to 2.1.290 by claudepr-c02f9cfc (2026-10-06); re-measured and re-pinned to 2.1.292 by claudepr-1558810f (2026-10-07; 39-record authenticated capture); re-measured and re-pinned to 2.1.294 by claudepr-49259380 (2026-10-08; prior pin); re-measured and re-pinned to 2.1.296 by claudepr-0548e0e4 (2026-10-09; prior pin); re-measured and re-pinned to 2.1.299 by claudepr-7ef1382c (2026-10-14; historical 41-record authenticated capture); re-measured and re-pinned to 2.1.300 by claudepr-05a74d6c (2026-10-15; historical 34-record authenticated capture); re-measured and re-pinned to 2.1.301 by claudepr-7b323468 (2026-10-16; historical 30-record authenticated capture); re-measured and re-pinned to 2.1.302 by claudepr-fa11b4f7 (2026-10-17; historical 39-record authenticated capture, byte-identical stdout/transcript; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.303 by claudepr-9bdddad9 (2026-10-19; historical 29-record authenticated capture, byte-identical stdout/transcript; sanitized representatives replayed through the real reader/emitter path; superseded uncommitted and landed as history by the 2.1.307 pin); re-measured and re-pinned to 2.1.307 by claudepr-f664c5cd (2026-10-22; historical 32-record authenticated capture, byte-identical stdout/transcript; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.309 by claudepr-ab96e84a (2026-10-24; historical 34-record authenticated capture, byte-identical stdout/transcript; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.311 by claudepr-88e4ceed (2026-10-27; historical 37-record authenticated capture, byte-identical stdout/transcript; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.312 by claudepr-069683c7 (2026-10-28; historical 34-record authenticated capture, byte-identical stdout/transcript; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.314 by claudepr-4123b744 (2026-10-30; historical 36-record authenticated capture, byte-identical stdout/transcript; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.316 by claudepr-a628ef36 (2026-11-01; 36-record authenticated capture, byte-identical stdout/transcript; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.317 by claudepr-cd744f39 (2026-11-03; historical 35-record authenticated capture, byte-identical stdout/transcript; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.318 by claudepr-6d273894 (2026-11-04; historical 36-record authenticated capture, byte-identical stdout/transcript; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.319 by claudepr-66b09fde (2026-11-06; historical 36-record authenticated capture, byte-identical stdout/transcript; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.321 by claudepr-62b4de20 (2026-11-10; historical; 38-record authenticated capture, byte-identical stdout/transcript; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.322 by claudepr-43ffc2a9 (2026-11-11; historical; 38-record authenticated capture, byte-identical stdout/transcript; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.323 by claudepr-cda1493c (2026-11-13; historical; 41-record authenticated capture, byte-identical stdout/transcript; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.325 by claudepr-9b168e53 (2026-11-14; historical 35-record authenticated capture, byte-identical stdout/transcript; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.327 by claudepr-8d4eb55f (2026-11-18; historical 36-record authenticated capture, byte-identical stdout/transcript, live thinking + text split assistant pair and two live ai-title records; sanitized representatives replayed through the real reader/emitter path — the intervening 2.1.326 re-pin of 2026-11-17 landed its fixture as history without a row here); re-measured and re-pinned to 2.1.330 by claudepr-10667744 (2026-11-22; historical 34-record authenticated capture, byte-identical stdout/transcript, live thinking + text split assistant pair, no live ai-title records; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.331 by claudepr-f0321ea0 (2026-11-24; historical 36-record authenticated capture, byte-identical stdout/transcript, live thinking + text split assistant pair, two live ai-title records; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.332 by claudepr-71048ad2 (2026-11-25; historical 36-record authenticated capture, byte-identical stdout/transcript, live thinking + text split assistant pair, two live ai-title records; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.333 by claudepr-014e1af6 (2026-12-01; historical 34-record authenticated capture, byte-identical stdout/transcript, live thinking + text split assistant pair, no live ai-title records; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.335 by claudepr-a28dd9c5 (2026-12-03; historical 34-record authenticated capture, byte-identical stdout/transcript, live thinking + text split assistant pair, no live ai-title records; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.336 by claudepr-42591332 (2026-12-04; historical 41-record authenticated capture, byte-identical stdout/transcript, two live data-flow-records and new assistant envelope fields; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.337 by claudepr-335d2f43 (2026-12-05; historical 39-record authenticated capture, byte-identical stdout/transcript, three live api-request-route records, the 2.1.336-era dataFlowOn/requestId additions absent again; sanitized representatives replayed through the real reader/emitter path); re-measured and re-pinned to 2.1.339 by claudepr-13a512c3 (2026-12-08; 39-record authenticated capture, byte-identical stdout/transcript, shapes key-for-key the 2.1.337 sample — three api-request-route records substituted in place, nothing inserted; sanitized representatives replayed through the real reader/emitter path) |
+| **Provenance** | bead claudepr-6b587922 (2026-09-25); binding design bead claudepr-a927ec0c; first-output credit bead claudepr-33fdf4ed; historical re-pins through 2.1.339 are retained above; re-measured and re-pinned to 2.1.340 by claudepr-ff133d72 (2026-12-09; 46-record authenticated capture, sanitized representatives replayed through the real reader/emitter path) |
 
 This note is the normative definition of what `--output-format stream-json`
 writes to stdout: the framing of each line, which records are forwarded and
@@ -18,36 +18,17 @@ or synthesized byte surfaces as a diff in review, not as silent drift.
 
 The golden fixtures are version-pinned like the transcript captures
 (`tests/fixtures/transcript_v2.1.*.jsonl`). The active family is
-`v2.1.339`, and its synthesized errors stamp `2.1.339 (Claude Code)`.
-An authenticated sandboxed claude-print PTY capture on 2026-12-08
-(claudepr-13a512c3) produced 39 records from the pinned 2.1.339 binary;
-stdout was byte-identical to the transcript, with no `result`, CR, or blank
-records. Every live shape was key-for-key the 2.1.337 sample: the three
-`api-request-route` records recurred (one per turn start, each carrying the
-route's `provider` and `credential`), no `data-flow-records` entries
-occurred, and no `dataFlowOn` on live user/assistant/system/attachment
-records and no assistant `requestId` (the live assistant pair kept
-`requestRef`, `serverClassifierRequest`, `promptCacheRequested`,
-`effort`/`perTurnEffort`, `requestedModel`, and `madeBy`, key-for-key the
-2.1.335/2.1.337 shape). These are forwarded opaquely by the reader. The
-active input fixture re-versions the prior family and substitutes sanitized
-representatives of the live capture: the thinking + text split assistant
-pair (shared `message.id`, live usage counts, live `thinkingDurationMs`),
-both `cost-state` records (the title-model `modelUsage` entry dropped per
-the 2.1.317 single-model convention, live `hasUnknownModelCost` retained),
-the `api-request` record, both live `ai-title` records, and the three
-`api-request-route` records substituted in place after each `atis-latch`
-line as in the live sequence (nothing inserted — the type has carried since
-2.1.337). Five forwarding shapes absent from this one-turn capture are
-retained from historical captures and re-versioned:
-`mcp_instructions_delta`, `deferred_tools_record`, the `data-flow-records`
-pair, `session-owner`, and the 2.1.282 tool-use assistant (which keeps its
-historical `requestId`/`wireToolInputs` envelope). The input keeps an early
-blank line, a trailing blank line, and sanitized Unicode text to exercise
-framing; its expected bytes remove only the blank lines. The error fixture
-was generated by the production `emit_error` path and is checked
-byte-for-byte in the test. Historical fixture families, including 2.1.337,
-remain beside the active family. Re-pins follow
+`v2.1.340`, and its synthesized errors stamp `2.1.340 (Claude Code)`.
+An authenticated sandboxed claude-print PTY capture on 2026-12-09
+(claudepr-ff133d72) supplied 46 transcript records from the pinned 2.1.340
+binary; the live stdout records were byte-identical to the transcript before
+teardown, with no CR or blank records. The live envelope included `dataFlowOn`,
+assistant `requestId`, `session-owner`, and `data-flow-records`; these are
+forwarded opaquely by the reader. The active input fixture uses sanitized
+representatives of that capture and preserves the early/trailing blank-line
+framing cases. The error fixture was generated by the production `emit_error`
+path and is checked byte-for-byte in the test. Historical fixture families,
+including 2.1.339, remain beside the active family. Re-pins follow
 `docs/notes/claude-contract-probes.md` §Maintenance, with the active version
 reconciled by
 `tests/contract_maintenance.rs::active_fixture_families_share_one_pinned_version`.

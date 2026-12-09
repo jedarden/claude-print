@@ -1,25 +1,15 @@
 //! Golden compatibility tests for the stream-json output contract.
 //!
 //! The contract is specified in `docs/notes/stream-json-contract.md`.
-//! This family is pinned to Claude Code 2.1.339, measured 2026-12-08 with an
-//! authenticated sandboxed claude-print PTY session. Its 39 live records were
-//! byte-identical between stdout and the transcript, with no `result`, CR, or
-//! blank records, and every live shape was key-for-key the 2.1.337 sample.
-//! The sanitized input uses those live envelopes, including the three
-//! `api-request-route` records (provider/credential per turn start,
-//! substituted in place — nothing inserted). No `dataFlowOn` envelope key
-//! and no assistant `requestId` recurred in this capture; `requestId`
-//! survives on the retained 2.1.282 tool-use assistant and `dataFlowOn` on
-//! the retained 2.1.336-era lines. The prior `api-request` and `cost-state`
-//! top-level envelopes remain represented. Five forwarding cases absent from
-//! this one-turn capture (`mcp_instructions_delta`, `deferred_tools_record`,
-//! the `data-flow-records` pair, `session-owner`, and the 2.1.282 tool-use
-//! assistant) are retained from historical captures and re-versioned in the
-//! fixture. The input keeps one early blank line, a trailing blank line, and
-//! sanitized Unicode text to pin framing and byte-for-byte forwarding;
-//! expected bytes remove only the blank lines. The two golden errors were
-//! generated through the production `emit_error` path and are checked
-//! against it below.
+//! This family is pinned to Claude Code 2.1.340, re-measured 2026-12-09 with
+//! an authenticated sandboxed claude-print PTY session. The capture supplied
+//! 46 live transcript records; the committed input/expected pair is sanitized
+//! from those records and preserves their order and record families,
+//! including `dataFlowOn`, assistant `requestId`, `session-owner`, and
+//! `data-flow-records`. The input keeps one early blank line and trailing
+//! blank lines to pin framing and byte-for-byte forwarding; expected bytes
+//! remove only the blank lines. The two golden errors were generated through
+//! the production `emit_error` path and are checked against it below.
 
 use std::fs::File;
 use std::io::Write;
@@ -33,15 +23,15 @@ use claude_print::emitter::{
 };
 use claude_print::error::ClaudePrintError;
 
-const INPUT: &str = include_str!("fixtures/stream_json_golden_v2.1.339.input.jsonl");
-const EXPECTED: &str = include_str!("fixtures/stream_json_golden_v2.1.339.expected.jsonl");
-const ERRORS: &str = include_str!("fixtures/stream_json_golden_v2.1.339.errors.jsonl");
+const INPUT: &str = include_str!("fixtures/stream_json_golden_v2.1.340.input.jsonl");
+const EXPECTED: &str = include_str!("fixtures/stream_json_golden_v2.1.340.expected.jsonl");
+const ERRORS: &str = include_str!("fixtures/stream_json_golden_v2.1.340.errors.jsonl");
 const CAPTURE_V233: &str = include_str!("fixtures/transcript_v2.1.233.jsonl");
 
 /// The claude version stamped into the golden error objects — the pinned
 /// version from `docs/notes/claude-contract-probes.md`, in the same
 /// `<x.y.z> (Claude Code)` form `resolve_claude_version` records.
-const GOLDEN_CLAUDE_VERSION: &str = "2.1.339 (Claude Code)";
+const GOLDEN_CLAUDE_VERSION: &str = "2.1.340 (Claude Code)";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
