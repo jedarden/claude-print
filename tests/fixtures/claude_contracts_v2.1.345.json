@@ -1,0 +1,669 @@
+{
+ "claude_version": "2.1.345",
+ "measured_at": "2026-12-11",
+ "version_guard": {
+  "start": "2.1.345",
+  "end": "2.1.345",
+  "provenance": "All four guarded probes ran against the concrete Claude Code 2.1.345 binary on 2026-12-11; each ended version-guard: verdict=single-version start=2.1.345 end=2.1.345. Arm S observed concurrent hooks in 12/12 event pairs, relay first in 6/12. Arm D completed 5/5 explicit-deny runs, each with one Stop and an errored Bash result. Arm T killed all 8 overrun firings; all 4 sessions exited 0 with replies 5.1 s after Stop-hook start. The dedicated TUI probe rendered both replies with one Stop per turn at 0.9 s / 0.9 s. The allowed-tool print arm completed with one Stop and its TUI arm completed both turns with one Stop each at 29.5 s / 26.0 s. The probe-claude-contracts multi-round arm completed with one own Stop; its --max-turns cutoff exited 1 with no own Stop; its two-source TUI arm observed two Stops per turn at 33.5 s / 31.0 s. A same-session authenticated sandboxed claude-print stream-json capture used the same pinned binary and produced 57 transcript records; live stdout was byte-identical to the transcript, with no result, CR, or blank records. The live envelope included dataFlowOn, assistant requestId and wireToolInputs, tools-used, mcp_instructions_delta, deferred_tools_record, credential_org, agent_listing_delta, and three data-flow-records records. Sanitized replay bytes and error records were generated through the production reader and emitter."
+ },
+ "probe_scripts": [
+  "scripts/probe-claude-contracts.sh",
+  "scripts/probe-stop-toolallowed.sh",
+  "scripts/probe-tui-second-turn.sh",
+  "scripts/probe-stop-edge-contracts.sh"
+ ],
+ "evidence": "docs/notes/claude-contract-probes.md",
+ "resolves": [
+  "PO-1",
+  "PO-2",
+  "OQ-1",
+  "OQ-2",
+  "Stop-poller assumption (plan §7)",
+  "relay-hook timeout (hook-design.md Relay Hook)"
+ ],
+ "contracts": {
+  "settings_flag_merges_not_replaces": true,
+  "all_loaded_sources_hooks_fire": true,
+  "cross_source_hook_order_guaranteed": false,
+  "setting_sources_empty_accepted": true,
+  "setting_sources_empty_suppresses_standard_sources": true,
+  "settings_file_loads_despite_setting_sources_empty": true,
+  "setting_sources_none_accepted": false,
+  "stop_firings_single_turn_completed_run_per_loaded_source": 1,
+  "stop_firings_multi_round_tool_use_completed_turn": 1,
+  "stop_firings_tui_per_turn": 1,
+  "stop_firings_max_turns_cutoff": 0,
+  "stop_firings_max_turns_cutoff_exit_code": 1,
+  "hook_timeout_kills_overrun_hook": true,
+  "hook_timeout_overrun_session_proceeds": true
+ },
+ "notes": {
+  "isolation": "Every probe ran with HOME redirected into a throwaway sandbox; the host real settings and .claude.json were not read or modified. The host credentials file, when present, was copied file-to-file into the sandbox and never printed.",
+  "cross_source_order_evidence": "2.1.345 Arm S: six runs, both hook events, 12/12 concurrent pairs; relay first in 6/12. The result is concurrency without a contractual source order.",
+  "tui_per_turn_evidence": "The dedicated 2.1.345 TUI probe completed two turns: one Stop each with replies rendered at 0.9 s / 0.9 s. The allowed-tool TUI arm completed both turns with one Stop each at 29.5 s / 26.0 s.",
+  "degraded_path_hazard": "Arm D on 2.1.345: 5/5 explicit-deny runs had an errored Bash result, exit 0, and exactly one Stop. The historical 2.1.270 extra-Stop hazard did not reproduce.",
+  "print_mode_tool_use_evidence": "Arm P on 2.1.345 used --allowedTools=Bash. Both sequential Bash rounds completed in order, final message DONE, exit 0, and exactly one Stop.",
+  "cutoff_evidence": "The focused 2.1.345 -p run with --max-turns 2 exited 1 and fired zero own Stops.",
+  "hook_timeout_evidence": "Arm T on 2.1.345 configured a relay-position hook with timeout 5 s and sleep 30 s across four real single-turn runs: all 8 firings were killed, all 4 sessions exited 0 with replies, and each Stop hook-to-process completion was 5.1 s."
+ },
+ "doc_evidence": {
+  "active_version": "2.1.345",
+  "cross_source": {
+   "concurrent_pairs": {
+    "observed": 12,
+    "total": 12
+   },
+   "relay_first_pairs": {
+    "observed": 6,
+    "total": 12
+   },
+   "earlier_concurrent_pairs": {
+    "observed": 24,
+    "total": 24
+   },
+   "earlier_relay_first_pairs": [
+    {
+     "observed": 8,
+     "total": 12
+    },
+    {
+     "observed": 4,
+     "total": 12
+    },
+    {
+     "observed": 4,
+     "total": 12
+    },
+    {
+     "observed": 3,
+     "total": 12
+    },
+    {
+     "observed": 4,
+     "total": 12
+    },
+    {
+     "observed": 3,
+     "total": 12
+    },
+    {
+     "observed": 1,
+     "total": 12
+    },
+    {
+     "observed": 8,
+     "total": 12
+    },
+    {
+     "observed": 5,
+     "total": 12
+    },
+    {
+     "observed": 1,
+     "total": 12
+    },
+    {
+     "observed": 4,
+     "total": 24
+    },
+    {
+     "observed": 3,
+     "total": 12
+    },
+    {
+     "observed": 6,
+     "total": 12
+    },
+    {
+     "observed": 4,
+     "total": 12
+    },
+    {
+     "observed": 5,
+     "total": 12
+    }
+   ]
+  },
+  "permission_denied_runs": {
+   "observed": 5,
+   "total": 5
+  },
+  "hook_timeout": {
+   "killed_firings": {
+    "observed": 8,
+    "total": 8
+   },
+   "successful_sessions": {
+    "observed": 4,
+    "total": 4
+   },
+   "rendered_replies": {
+    "observed": 4,
+    "total": 4
+   },
+   "rendered_per_invocation": {
+    "observed": 4,
+    "total": 4
+   },
+   "elapsed_seconds": 5.1
+  },
+  "stop_counts": {
+   "single_turn_per_loaded_source": 1,
+   "multi_round": 1,
+   "permission_denied": 1,
+   "tui_turn_1": 1,
+   "tui_turn_2": 1,
+   "max_turns_cutoff": 0
+  },
+  "active_tui_seconds": [
+   0.9,
+   0.9
+  ],
+  "historical": [
+   {
+    "version": "2.1.270",
+    "cross_source_relay_first_runs": {
+     "observed": 1,
+     "total": 4
+    },
+    "permission_denied_extra_stop_runs": {
+     "observed": 1,
+     "total": 2
+    },
+    "tui_seconds": [
+     22.6,
+     15.1
+    ]
+   },
+   {
+    "version": "2.1.281",
+    "arm_t_seconds": [
+     48.0,
+     60.0
+    ],
+    "tui_seconds": [
+     48.0,
+     60.0,
+     13.0,
+     9.1
+    ]
+   },
+   {
+    "version": "2.1.282",
+    "arm_t_seconds": [
+     62.5,
+     32.5,
+     60.5
+    ],
+    "tui_seconds": [
+     62.5,
+     32.5,
+     60.5,
+     41.6,
+     3.3
+    ]
+   },
+   {
+    "version": "2.1.307",
+    "cross_source_relay_first_runs": null,
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": null,
+    "tui_seconds": [
+     9.4,
+     2.8
+    ]
+   },
+   {
+    "version": "2.1.308",
+    "cross_source_relay_first_runs": null,
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     10.1,
+     6.7
+    ],
+    "tui_seconds": [
+     10.1,
+     6.7,
+     48.5
+    ]
+   },
+   {
+    "version": "2.1.309",
+    "arm_t_seconds": [
+     3.6,
+     10.3
+    ],
+    "tui_seconds": [
+     3.6,
+     10.3,
+     52.5,
+     27.0
+    ]
+   },
+   {
+    "version": "2.1.311",
+    "arm_t_seconds": [
+     2.2,
+     2.1
+    ],
+    "tui_seconds": [
+     2.2,
+     2.1,
+     31.5,
+     26.5
+    ]
+   },
+   {
+    "version": "2.1.312",
+    "arm_t_seconds": [
+     7.8,
+     2.1
+    ],
+    "tui_seconds": [
+     7.8,
+     2.1,
+     205.1
+    ]
+   },
+   {
+    "version": "2.1.316",
+    "cross_source_relay_first_runs": {
+     "observed": 4,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     0.6,
+     0.9
+    ],
+    "tui_seconds": [
+     0.6,
+     0.9,
+     29.5,
+     26.0,
+     33.5,
+     31.0
+    ]
+   },
+   {
+    "version": "2.1.317",
+    "cross_source_relay_first_runs": {
+     "observed": 4,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     9.5,
+     2.6
+    ],
+    "tui_seconds": [
+     9.5,
+     2.6,
+     205.1,
+     41.0,
+     60.5,
+     36.0
+    ]
+   },
+   {
+    "version": "2.1.318",
+    "cross_source_relay_first_runs": {
+     "observed": 6,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     2.8,
+     2.1
+    ],
+    "tui_seconds": [
+     2.8,
+     2.1,
+     46.0,
+     47.5,
+     33.0
+    ]
+   },
+   {
+    "version": "2.1.319",
+    "cross_source_relay_first_runs": {
+     "observed": 4,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     8.9,
+     2.8
+    ],
+    "tui_seconds": [
+     8.9,
+     2.8,
+     205.1,
+     205.1,
+     44.5,
+     33.0
+    ]
+   },
+   {
+    "version": "2.1.321",
+    "cross_source_relay_first_runs": {
+     "observed": 5,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": null,
+    "tui_seconds": [
+     2.4,
+     1.5,
+     39.5,
+     29.0,
+     42.0,
+     34.0
+    ]
+   },
+   {
+    "version": "2.1.322",
+    "cross_source_relay_first_runs": {
+     "observed": 5,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     5.1,
+     5.1
+    ],
+    "tui_seconds": [
+     5.1,
+     5.1,
+     1.2,
+     3.0,
+     43.0,
+     31.0,
+     47.5,
+     33.5
+    ]
+   },
+   {
+    "version": "2.1.323",
+    "cross_source_relay_first_runs": {
+     "observed": 8,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     1.5,
+     1.5
+    ],
+    "tui_seconds": [
+     1.5,
+     1.5,
+     30.1,
+     26.5,
+     35.0,
+     31.0
+    ]
+   },
+   {
+    "version": "2.1.325",
+    "cross_source_relay_first_runs": {
+     "observed": 1,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1
+    ],
+    "tui_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1,
+     9.2,
+     1.9,
+     205.1,
+     205.1,
+     62.0,
+     41.5
+    ]
+   },
+   {
+    "version": "2.1.326",
+    "cross_source_relay_first_runs": {
+     "observed": 3,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1
+    ],
+    "tui_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1,
+     17.7,
+     8.1,
+     205.1,
+     205.1,
+     48.0,
+     33.5
+    ]
+   },
+   {
+    "version": "2.1.327",
+    "cross_source_relay_first_runs": {
+     "observed": 4,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1
+    ],
+    "tui_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1,
+     11.1,
+     6.0,
+     205.1,
+     205.1,
+     63.0,
+     39.5
+    ]
+   },
+   {
+    "version": "2.1.330",
+    "cross_source_relay_first_runs": {
+     "observed": 3,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1
+    ],
+    "tui_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1,
+     12.1,
+     2.1,
+     205.1,
+     205.1,
+     49.0,
+     32.0
+    ]
+   },
+   {
+    "version": "2.1.331",
+    "cross_source_relay_first_runs": {
+     "observed": 4,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1
+    ],
+    "tui_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1,
+     6.9,
+     8.8,
+     205.1,
+     205.1,
+     45.5,
+     32.5
+    ]
+   },
+   {
+    "version": "2.1.332",
+    "cross_source_relay_first_runs": {
+     "observed": 4,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1
+    ],
+    "tui_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1,
+     6.8,
+     2.1,
+     205.1,
+     205.1,
+     47.0,
+     35.5
+    ]
+   },
+   {
+    "version": "2.1.333",
+    "cross_source_relay_first_runs": {
+     "observed": 8,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1
+    ],
+    "tui_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1,
+     8.1,
+     2.1,
+     205.1,
+     205.1,
+     43.5,
+     33.0
+    ]
+   },
+   {
+    "version": "2.1.335",
+    "cross_source_relay_first_runs": {
+     "observed": 4,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1
+    ],
+    "tui_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1,
+     13.0,
+     7.8,
+     205.1,
+     205.1,
+     62.5,
+     39.5
+    ]
+   },
+   {
+    "version": "2.1.336",
+    "cross_source_relay_first_runs": {
+     "observed": 2,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1
+    ],
+    "tui_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1,
+     0.9,
+     1.0,
+     30.5,
+     26.0,
+     34.0,
+     31.0
+    ]
+   },
+   {
+    "version": "2.1.337",
+    "cross_source_relay_first_runs": {
+     "observed": 5,
+     "total": 12
+    },
+    "permission_denied_extra_stop_runs": null,
+    "arm_t_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1
+    ],
+    "tui_seconds": [
+     5.1,
+     5.1,
+     5.1,
+     5.1,
+     9.9,
+     7.7,
+     205.1,
+     205.1,
+     57.0,
+     38.5
+    ]
+   }
+  ],
+  "notes": "The 2.1.345 stream-json capture used the same pinned binary as all four probes and supplied 57 transcript records; live stdout was byte-identical to the transcript with no result, CR, or blank records. The live envelope carried three data-flow-records records, a thinking/tool/text assistant sequence, and the standing source and request record families. The 57-record sanitized fixture adds one early blank line and two trailing blank lines; expected bytes and errors were generated through the production reader and emitter."
+ }
+}
