@@ -103,7 +103,10 @@ fn watchdog_silent_child_times_out_with_cleanup() {
     // Session::run forks the child, and the guard restores it even on panic.
     let _lock = env_lock();
 
-    // Count orphaned temp dirs before the test (should be 0 in clean CI)
+    // Give this run its own temp root so other test processes cannot change
+    // the directory count while the watchdog is cleaning up.
+    let temp_root = tempfile::tempdir().unwrap();
+    let _tmpdir = EnvGuard::set("TMPDIR", temp_root.path());
     let before_count = count_claude_print_temp_dirs();
 
     // Set MOCK_SILENT=1 to make mock-claude block forever without firing Stop
@@ -172,6 +175,8 @@ fn watchdog_silent_child_times_out_with_cleanup() {
 fn watchdog_one_second_timeout_fires_cleanly() {
     let _lock = env_lock();
     let _silent = EnvGuard::set("MOCK_SILENT", "1");
+    let temp_root = tempfile::tempdir().unwrap();
+    let _tmpdir = EnvGuard::set("TMPDIR", temp_root.path());
     let before_count = count_claude_print_temp_dirs();
 
     let mock_bin = mock_claude_bin();
