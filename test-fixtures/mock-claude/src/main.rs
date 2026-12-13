@@ -370,7 +370,8 @@ fn main() {
     // welcome burst below (a silent trusted session would starve the driver's
     // idle fallback), which is what keeps this branch an either/or.
     let cwd_pretrusted = mock_trust_from_claude_json && cwd_pretrusted_in_claude_json();
-    if driven_by_claude_print && mock_trust_dialog && cwd_pretrusted && !mock_stop_before_inject {
+
+    fn print_welcome_burst() {
         // Trusted-startup welcome burst (claudepr-bd36930d): real claude in an
         // already-trusted cwd renders no dialog but still paints its TUI
         // welcome — several hundred bytes of output before it waits for the
@@ -398,6 +399,86 @@ fn main() {
         print!("  /exit quits · ctrl+c interrupts the current turn.\r\n");
         print!("  Tips: use /compact to summarize the conversation history.\r\n");
         std::io::stdout().flush().ok();
+    }
+
+    // MOCK_BYPASS_DIALOG=1 (claudepr-2a2c50c2): model the measured bypass-
+    // permissions warning dialog real claude 2.1.346 renders for
+    // `--dangerously-skip-permissions` when its `skipDangerousModePermissionPrompt`
+    // acknowledgement is NOT loaded. The measured contract this fixture pins:
+    //
+    //   * The dialog renders ONLY when the argv carries BOTH
+    //     `--dangerously-skip-permissions` AND a `--setting-sources` constraint
+    //     (isolation mode): with sources unconstrained, the user's own settings
+    //     carry the acknowledgement (this box's do) and no dialog exists.
+    //   * The acknowledgement loads from the `--settings` relay file even under
+    //     an empty `--setting-sources=` (verified live: with the key present the
+    //     dialog never renders). The read here is the same independent JSON
+    //     parse MOCK_TRUST_FROM_CLAUDE_JSON applies to ~/.claude.json.
+    //   * When it does render, "No, exit" is highlighted by default and Enter
+    //     confirms whatever is highlighted — the same selection semantics
+    //     dismiss_trust_dialog applies (claudepr-fe3d3160).
+    //   * It renders LATE: measured renders land well past the startup
+    //     sequencer's 400 ms idle fallback (settings + config load), so the
+    //     fallback's bare CR — or the injected prompt's trailing CR once the
+    //     sequencer has left its dialog-blind phases — confirms the highlighted
+    //     "No, exit" and the child exits before the turn. MOCK_BYPASS_DIALOG_DELAY_MS
+    //     (default 600) models that; without the delay an immediate render would
+    //     let the scanner dismiss the dialog and mask the regression the knob
+    //     exists to catch.
+    //
+    // Exit is 3 with a diagnostic, mirroring dismiss_trust_dialog's loud
+    // refusal, so a driver regression fails the e2e loudly instead of passing.
+    let mock_bypass_dialog = env_flag("MOCK_BYPASS_DIALOG");
+    if mock_bypass_dialog && !is_version_probe {
+        let argv_has_dsp = args.iter().any(|a| a == "--dangerously-skip-permissions");
+        let argv_constrains_sources = args.iter().any(|a| a.starts_with("--setting-sources"));
+        if argv_has_dsp && argv_constrains_sources {
+            let ack_loaded = settings_arg
+                .as_deref()
+                .and_then(|path| std::fs::read_to_string(path).ok())
+                .and_then(|content| serde_json::from_str::<serde_json::Value>(&content).ok())
+                .and_then(|value| {
+                    value
+                        .get("skipDangerousModePermissionPrompt")
+                        .and_then(|flag| flag.as_bool())
+                })
+                == Some(true);
+            if !ack_loaded {
+                // Real claude paints its TUI chrome (the welcome burst) FIRST
+                // and the dialog content arrives later — that ordering IS the
+                // regression: the sequencer's idle fallback fires its bare CR
+                // into the empty REPL during the quiet gap, and that buffered
+                // CR (or the prompt's trailing CR) confirms the highlighted
+                // "No, exit" once the dialog exists. Printing the dialog into
+                // total silence instead would let the scanner dismiss it
+                // correctly and mask the bug this knob exists to catch.
+                print_welcome_burst();
+                let delay_ms = env_u64("MOCK_BYPASS_DIALOG_DELAY_MS", 600);
+                if delay_ms > 0 {
+                    thread::sleep(Duration::from_millis(delay_ms));
+                }
+                print!("WARNING: Claude Code running in Bypass Permissions mode\r\n");
+                print!("\r\n");
+                print!(
+                    "In Bypass Permissions mode, Claude Code will not ask for your approval\r\n"
+                );
+                print!("before running potentially dangerous commands.\r\n");
+                print!("\r\n");
+                print!("\u{276f} No, exit\r\n");
+                print!("  Yes, I accept\r\n");
+                print!("Enter to confirm \u{b7} Esc to cancel\r\n");
+                std::io::stdout().flush().ok();
+                dismiss_trust_dialog();
+            }
+        }
+    }
+
+    if driven_by_claude_print && mock_trust_dialog && cwd_pretrusted && !mock_stop_before_inject {
+        // Trusted-startup welcome burst (claudepr-bd36930d): the burst's
+        // classification-safety contract lives on print_welcome_burst below —
+        // the idle fallback needs ≥200 bytes then a quiet gap, and no line may
+        // look like a dialog entry.
+        print_welcome_burst();
     } else if driven_by_claude_print && mock_trust_dialog && !mock_stop_before_inject {
         if mock_trust_wording == "unresolvable" {
             // claudepr-3032a5f7: entries that classify as neither trusting

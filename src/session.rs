@@ -98,6 +98,42 @@ pub struct LaunchOptions {
     pub verbose: bool,
 }
 
+/// The settings content to merge into the relay settings file for `launch`.
+///
+/// Isolation mode (`--no-inherit-hooks`) forwards `--setting-sources=` to the
+/// child, so it loads NONE of the user's settings — including the
+/// `skipDangerousModePermissionPrompt` acknowledgement that keeps
+/// `--dangerously-skip-permissions` from rendering its bypass-warning dialog.
+/// With both flags set, that dialog is what killed the run: it highlights
+/// "No, exit" by default, and whichever Enter arrives first — the Waiting-phase
+/// idle fallback's bare CR, or the injected prompt's trailing CR after the
+/// sequencer has left its dialog-blind phases — confirms the refusal and claude
+/// exits before the turn (claudepr-2a2c50c2). So isolation mode carries that
+/// ONE acknowledgement in the relay settings: `--settings` values load even
+/// under an empty `--setting-sources=` (verified live against claude
+/// 2.1.346 — the bypass dialog never renders), so the dialog never exists.
+///
+/// This ADDS a key; it does not widen the sources — user hooks and every other
+/// user setting stay excluded. An explicit caller value (either boolean) is
+/// left alone: the caller owns the consequence of `false`.
+///
+/// Default mode returns the caller settings unchanged (the user's own settings
+/// load and carry the acknowledgement, exactly like `claude -p`).
+fn relay_settings_for_launch(launch: &LaunchOptions) -> Option<serde_json::Value> {
+    if !launch.no_inherit_hooks {
+        return launch.settings.clone();
+    }
+    let mut settings = launch
+        .settings
+        .clone()
+        .unwrap_or_else(|| serde_json::json!({}));
+    if let Some(obj) = settings.as_object_mut() {
+        obj.entry("skipDangerousModePermissionPrompt".to_string())
+            .or_insert(serde_json::Value::Bool(true));
+    }
+    Some(settings)
+}
+
 /// Bounded ring buffer of the child's raw PTY output (bf-uj0).
 ///
 /// The child runs under a PTY, so this captures its combined stdout+stderr.
@@ -422,7 +458,10 @@ impl Session {
         let tracer = Tracer::new(launch.verbose, start_time);
 
         // 1. Install hook files (temp dir, hook.sh, stop.fifo).
-        let installer = HookInstaller::new_with_settings(launch.settings.as_ref())?;
+        // In isolation mode this carries the skipDangerousModePermissionPrompt
+        // acknowledgement — see `relay_settings_for_launch`.
+        let relay_settings = relay_settings_for_launch(launch);
+        let installer = HookInstaller::new_with_settings(relay_settings.as_ref())?;
         tracer.trace(format!(
             "temp dir created at {}",
             installer.dir_path().display()
@@ -866,6 +905,15 @@ impl Session {
                 // startup (bad args, init crash) — surface its output.
                 if !prompt_injected {
                     child_capture.dump("child exited before prompt was injected");
+                } else {
+                    // A post-injection child exit still lost the turn (no Stop
+                    // payload ever arrived). Its last rendered screen is the only
+                    // record of what went wrong — typically a dialog claude
+                    // rendered AFTER the startup sequencer left its Waiting
+                    // phase (it is structurally blind to dialogs from then on),
+                    // whose highlighted refusing entry the prompt's trailing CR
+                    // then confirmed. Dump under --show-child-stderr.
+                    child_capture.dump("child exited after prompt injection without Stop payload");
                 }
                 // Drop joins the reader without draining (INV-8, exit-immediately).
                 drop(stream_json_handle);
@@ -1830,6 +1878,92 @@ mod tests {
         assert!(argv
             .iter()
             .any(|arg| arg.to_string_lossy() == "--setting-sources="));
+    }
+
+    // ── relay_settings_for_launch (claudepr-2a2c50c2) ─────────────────────────
+    //
+    // Isolation mode forwards `--setting-sources=`, which excludes the user's
+    // `skipDangerousModePermissionPrompt` acknowledgement — the one setting
+    // that keeps `--dangerously-skip-permissions` from rendering its
+    // bypass-warning dialog (highlighted "No, exit"; whichever Enter arrives
+    // next confirms the refusal and the child exits before the turn). The
+    // relay settings must carry that acknowledgement in isolation mode, and
+    // must not touch anything else.
+
+    #[test]
+    fn relay_settings_isolation_without_caller_settings_carries_ack() {
+        let launch = LaunchOptions {
+            no_inherit_hooks: true,
+            ..Default::default()
+        };
+        let relay = relay_settings_for_launch(&launch).expect("isolation mode must yield settings");
+        assert_eq!(
+            relay["skipDangerousModePermissionPrompt"],
+            serde_json::json!(true),
+            "isolation mode must carry the acknowledgement: {relay}"
+        );
+    }
+
+    #[test]
+    fn relay_settings_isolation_with_caller_settings_adds_ack_without_clobbering() {
+        let caller = serde_json::json!({"model": "sonnet"});
+        let launch = LaunchOptions {
+            settings: Some(caller),
+            no_inherit_hooks: true,
+            ..Default::default()
+        };
+        let relay = relay_settings_for_launch(&launch).expect("isolation mode must yield settings");
+        assert_eq!(
+            relay["model"], "sonnet",
+            "caller keys must survive: {relay}"
+        );
+        assert_eq!(
+            relay["skipDangerousModePermissionPrompt"],
+            serde_json::json!(true),
+            "the acknowledgement must be added: {relay}"
+        );
+    }
+
+    #[test]
+    fn relay_settings_isolation_preserves_explicit_caller_value() {
+        for explicit in [true, false] {
+            let caller = serde_json::json!({"skipDangerousModePermissionPrompt": explicit});
+            let launch = LaunchOptions {
+                settings: Some(caller),
+                no_inherit_hooks: true,
+                ..Default::default()
+            };
+            let relay =
+                relay_settings_for_launch(&launch).expect("isolation mode must yield settings");
+            assert_eq!(
+                relay["skipDangerousModePermissionPrompt"],
+                serde_json::json!(explicit),
+                "an explicit caller value must be preserved verbatim: {relay}"
+            );
+        }
+    }
+
+    #[test]
+    fn relay_settings_default_mode_is_the_caller_settings_unchanged() {
+        // Without caller settings: nothing to merge (the user's own sources
+        // load and carry the acknowledgement — Hard Requirement 5).
+        let launch = LaunchOptions::default();
+        assert!(
+            relay_settings_for_launch(&launch).is_none(),
+            "default mode without caller settings must not manufacture any"
+        );
+
+        // With caller settings: returned verbatim, no key injected.
+        let caller = serde_json::json!({"model": "sonnet"});
+        let launch = LaunchOptions {
+            settings: Some(caller.clone()),
+            ..Default::default()
+        };
+        assert_eq!(
+            relay_settings_for_launch(&launch),
+            Some(caller),
+            "default mode must pass caller settings through unchanged"
+        );
     }
 
     #[test]

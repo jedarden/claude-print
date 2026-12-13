@@ -1094,6 +1094,252 @@ fn dangerously_skip_permissions_flag_appears_exactly_once_when_passed() {
     );
 }
 
+// ── --no-inherit-hooks + --dangerously-skip-permissions (claudepr-2a2c50c2) ────
+//
+// Isolation mode forwards `--setting-sources=`, so the child loads none of the
+// user's settings — including the `skipDangerousModePermissionPrompt`
+// acknowledgement that keeps `--dangerously-skip-permissions` from rendering
+// its bypass-warning dialog. Real claude 2.1.346 renders that dialog LATE
+// (measured well past the startup sequencer's 400 ms idle fallback), with
+// "No, exit" highlighted by default, and whichever Enter arrives next — the
+// idle fallback's bare CR, or the injected prompt's trailing CR once the
+// sequencer has left its dialog-blind phases — confirms the refusal and the
+// child exits before the turn. claude-print then failed with exit 2 / "claude
+// exited before Stop hook fired", which is what killed 21 of 22 NEEDLE
+// claude-print attempts between 2026-11-30 and 2026-12-12. The fix: isolation
+// mode carries the ONE acknowledgement in the relay settings (verified live:
+// `--settings` values load even under an empty `--setting-sources=`, so the
+// dialog never renders). mock-claude's `MOCK_BYPASS_DIALOG` knob models that
+// measured contract, including the late render (MOCK_BYPASS_DIALOG_DELAY_MS,
+// default 600 ms — deliberately past the idle fallback), so these tests fail
+// against the pre-fix driver.
+
+/// Shared plumbing for the bypass-dialog regression runs: hermetic HOME (the
+/// mock's trust read and every transcript land there), a separate workdir, the
+/// knobs above, and `--pretrust-cwd` so the trusted-session welcome burst is
+/// what renders when the bypass dialog is suppressed (the idle fallback needs
+/// ≥200 bytes — a totally silent trusted session would ride the 45 s hard
+/// timeout instead).
+struct BypassWorld {
+    home: TempDir,
+    workdir: TempDir,
+    recorded_settings: std::path::PathBuf,
+}
+
+impl BypassWorld {
+    fn new() -> Self {
+        let home = TempDir::new().unwrap();
+        let workdir = TempDir::new().unwrap();
+        let recorded_settings = home.path().join("recorded-relay-settings.json");
+        Self {
+            home,
+            workdir,
+            recorded_settings,
+        }
+    }
+
+    /// claude-print command wired for the regression shape: the mock backend,
+    /// the hermetic HOME, trust read from that HOME's `.claude.json`, the
+    /// bypass-dialog knob with the late render, settings capture, running in
+    /// the workdir with `--pretrust-cwd`.
+    fn cmd(&self) -> Command {
+        let mut cmd = claude_print();
+        cmd.current_dir(self.workdir.path())
+            .env("HOME", self.home.path())
+            .env("XDG_CONFIG_HOME", self.home.path())
+            .env("MOCK_TRUST_FROM_CLAUDE_JSON", "1")
+            .env("MOCK_BYPASS_DIALOG", "1")
+            .env("MOCK_BYPASS_DIALOG_DELAY_MS", "600")
+            .env("MOCK_RECORD_SETTINGS", &self.recorded_settings)
+            .arg("--pretrust-cwd");
+        cmd
+    }
+
+    fn recorded_relay_settings(&self) -> serde_json::Value {
+        serde_json::from_slice(&std::fs::read(&self.recorded_settings).unwrap_or_else(|e| {
+            panic!(
+                "read recorded relay settings {}: {e}",
+                self.recorded_settings.display()
+            )
+        }))
+        .expect("recorded relay settings must be valid JSON")
+    }
+}
+
+/// THE regression: both flags together must complete the turn. Before the fix
+/// the relay settings carried no acknowledgement, the mock rendered the bypass
+/// dialog 600 ms in, and the driver's bare-CR idle fallback confirmed the
+/// highlighted "No, exit" — child exit 3, claude-print exit 2.
+#[test]
+fn no_inherit_hooks_with_dangerously_skip_permissions_completes_the_turn() {
+    let world = BypassWorld::new();
+
+    let out = run(
+        world.cmd().args([
+            "--dangerously-skip-permissions",
+            "--no-inherit-hooks",
+            "--output-format",
+            "json",
+            "test prompt",
+        ]),
+        BUDGET,
+    );
+
+    assert_eq!(
+        out.code,
+        Some(0),
+        "both flags together must complete the turn\nstdout:\n{}\nstderr:\n{}",
+        out.stdout,
+        out.stderr
+    );
+    assert!(
+        out.stdout.contains("Hello from mock_claude"),
+        "the turn must have produced the mock's answer\nstdout:\n{}",
+        out.stdout
+    );
+    // The dialogue never rendered: no bypass-dialog refusal on stderr.
+    assert!(
+        !out.stderr.contains("No, exit"),
+        "the bypass dialog must never render under isolation mode:\n{}",
+        out.stderr
+    );
+    // The suppression came from the relay settings carrying the acknowledgement.
+    let relay = world.recorded_relay_settings();
+    assert_eq!(
+        relay["skipDangerousModePermissionPrompt"],
+        serde_json::json!(true),
+        "isolation mode must carry skipDangerousModePermissionPrompt in the \
+         relay settings, got: {relay}"
+    );
+}
+
+/// Isolation mode must inject ONLY the acknowledgement — the rest of the
+/// caller's settings still merge, and the relay hooks stay intact.
+#[test]
+fn isolation_mode_relay_settings_preserve_caller_settings_and_relay_hooks() {
+    let world = BypassWorld::new();
+    let caller = world.home.path().join("caller.json");
+    std::fs::write(
+        &caller,
+        r#"{"model":"sonnet","permissions":{"allow":["Read(./safe/**)"]}}"#,
+    )
+    .unwrap();
+
+    let out = run(
+        world
+            .cmd()
+            .arg("--no-inherit-hooks")
+            .arg("--settings")
+            .arg(&caller)
+            .args(["--output-format", "json", "test prompt"]),
+        BUDGET,
+    );
+
+    assert_eq!(
+        out.code,
+        Some(0),
+        "isolation run with caller settings must succeed\nstdout:\n{}\nstderr:\n{}",
+        out.stdout,
+        out.stderr
+    );
+    let relay = world.recorded_relay_settings();
+    assert_eq!(
+        relay["skipDangerousModePermissionPrompt"],
+        serde_json::json!(true),
+        "isolation mode must add the acknowledgement, got: {relay}"
+    );
+    assert_eq!(
+        relay["model"], "sonnet",
+        "caller settings must survive the injection, got: {relay}"
+    );
+    assert_eq!(
+        relay["permissions"]["allow"][0], "Read(./safe/**)",
+        "caller permission rules must survive, got: {relay}"
+    );
+    for event in ["Stop", "UserPromptSubmit"] {
+        assert_eq!(
+            relay["hooks"][event][0]["hooks"][0]["type"], "command",
+            "relay hook {event} must stay in the merged settings, got: {relay}"
+        );
+    }
+}
+
+/// Default (hook-inheriting) mode must NOT inject the acknowledgement: the
+/// user's own settings sources load and carry it (Hard Requirement 5 — the
+/// relay file stays the caller's settings plus claude-print's hooks).
+#[test]
+fn default_mode_does_not_inject_skip_dangerous_key() {
+    let world = BypassWorld::new();
+
+    // MOCK_BYPASS_DIALOG is set, but without `--setting-sources` the mock
+    // models the user-settings acknowledgement as loaded — no dialog either
+    // way; this test pins the relay FILE CONTENT, not the dialog.
+    let out = run(
+        world.cmd().args([
+            "--dangerously-skip-permissions",
+            "--output-format",
+            "json",
+            "test prompt",
+        ]),
+        BUDGET,
+    );
+
+    assert_eq!(
+        out.code,
+        Some(0),
+        "dsp without isolation must succeed\nstdout:\n{}\nstderr:\n{}",
+        out.stdout,
+        out.stderr
+    );
+    let relay = world.recorded_relay_settings();
+    assert!(
+        relay.get("skipDangerousModePermissionPrompt").is_none(),
+        "default mode must not inject the acknowledgement into the relay \
+         settings, got: {relay}"
+    );
+}
+
+/// An explicit caller value wins: isolation mode must not clobber a caller's
+/// own `skipDangerousModePermissionPrompt` (either boolean — the caller owns
+/// the consequence).
+#[test]
+fn explicit_caller_skip_dangerous_value_is_preserved_in_isolation_mode() {
+    let world = BypassWorld::new();
+    let caller = world.home.path().join("caller-false.json");
+    std::fs::write(&caller, r#"{"skipDangerousModePermissionPrompt":false}"#).unwrap();
+
+    // Knob off: this test pins the merged content only — with the knob on, a
+    // preserved `false` renders the dialog by design (the caller asked for it).
+    let out = run(
+        claude_print()
+            .current_dir(world.workdir.path())
+            .env("HOME", world.home.path())
+            .env("XDG_CONFIG_HOME", world.home.path())
+            .env("MOCK_RECORD_SETTINGS", &world.recorded_settings)
+            .arg("--pretrust-cwd")
+            .arg("--no-inherit-hooks")
+            .arg("--settings")
+            .arg(&caller)
+            .args(["--output-format", "json", "test prompt"]),
+        BUDGET,
+    );
+
+    assert_eq!(
+        out.code,
+        Some(0),
+        "the isolation run with an explicit caller value must succeed\n\
+         stdout:\n{}\nstderr:\n{}",
+        out.stdout,
+        out.stderr
+    );
+    let relay = world.recorded_relay_settings();
+    assert_eq!(
+        relay["skipDangerousModePermissionPrompt"],
+        serde_json::json!(false),
+        "an explicit caller value must be preserved verbatim, got: {relay}"
+    );
+}
+
 // ── Config parse error handling ────────────────────────────────────────────────
 
 /// Malformed config file with unclosed bracket → exit 2, structured JSON error.

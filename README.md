@@ -418,6 +418,15 @@ Isolation is for runs whose surroundings make your hooks a liability — a
 collector that shouldn't see headless sessions, hooks that prompt or chatter,
 NEEDLE workers suppressing hook noise.
 
+Isolation mode and `--dangerously-skip-permissions` work together: the
+`skipDangerousModePermissionPrompt` acknowledgement that keeps the
+bypass-permissions warning dialog from rendering lives in `~/.claude/settings.json`,
+which isolation excludes — so claude-print injects that one key into the relay
+settings (unless your `--settings` file already sets it, in which case your
+value wins). Without it the dialog renders after startup with "No, exit"
+highlighted, and the next Enter confirms the refusal: claude exits before the
+turn (claudepr-2a2c50c2). No other user setting is carried in.
+
 Precedence for this key, first match wins:
 
 1. `--no-inherit-hooks` on the command line
