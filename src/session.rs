@@ -905,15 +905,6 @@ impl Session {
                 // startup (bad args, init crash) — surface its output.
                 if !prompt_injected {
                     child_capture.dump("child exited before prompt was injected");
-                } else {
-                    // A post-injection child exit still lost the turn (no Stop
-                    // payload ever arrived). Its last rendered screen is the only
-                    // record of what went wrong — typically a dialog claude
-                    // rendered AFTER the startup sequencer left its Waiting
-                    // phase (it is structurally blind to dialogs from then on),
-                    // whose highlighted refusing entry the prompt's trailing CR
-                    // then confirmed. Dump under --show-child-stderr.
-                    child_capture.dump("child exited after prompt injection without Stop payload");
                 }
                 // Drop joins the reader without draining (INV-8, exit-immediately).
                 drop(stream_json_handle);
