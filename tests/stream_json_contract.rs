@@ -1,10 +1,11 @@
 //! Golden compatibility tests for the stream-json output contract.
 //!
 //! The contract is specified in `docs/notes/stream-json-contract.md`.
-//! This family is pinned to Claude Code 2.1.347, re-measured 2026-12-15 with
+//! This family is pinned to Claude Code 2.1.348, re-measured 2026-12-15 with
 //! an authenticated sandboxed claude-print PTY session. The capture supplied
-//! 46 live transcript records; the committed input/expected pair is sanitized
-//! from those records and preserves their order and record families. The
+//! 47 live transcript records; the committed input/expected pair is the
+//! sanitized 2.1.347 family (46 records) re-versioned in place — the live
+//! capture carried the same record families — and preserves their order. The
 //! reader forwards the live envelope opaquely, including session-owner,
 //! data-flow-records, tools-used, MCP/deferred-tool, credential, and agent
 //! listing records. The two golden errors were generated through the
@@ -22,15 +23,15 @@ use claude_print::emitter::{
 };
 use claude_print::error::ClaudePrintError;
 
-const INPUT: &str = include_str!("fixtures/stream_json_golden_v2.1.347.input.jsonl");
-const EXPECTED: &str = include_str!("fixtures/stream_json_golden_v2.1.347.expected.jsonl");
-const ERRORS: &str = include_str!("fixtures/stream_json_golden_v2.1.347.errors.jsonl");
+const INPUT: &str = include_str!("fixtures/stream_json_golden_v2.1.348.input.jsonl");
+const EXPECTED: &str = include_str!("fixtures/stream_json_golden_v2.1.348.expected.jsonl");
+const ERRORS: &str = include_str!("fixtures/stream_json_golden_v2.1.348.errors.jsonl");
 const CAPTURE_V233: &str = include_str!("fixtures/transcript_v2.1.233.jsonl");
 
 /// The claude version stamped into the golden error objects — the pinned
 /// version from `docs/notes/claude-contract-probes.md`, in the same
 /// `<x.y.z> (Claude Code)` form `resolve_claude_version` records.
-const GOLDEN_CLAUDE_VERSION: &str = "2.1.347 (Claude Code)";
+const GOLDEN_CLAUDE_VERSION: &str = "2.1.348 (Claude Code)";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
