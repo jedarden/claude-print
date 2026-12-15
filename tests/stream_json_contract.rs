@@ -1,18 +1,14 @@
 //! Golden compatibility tests for the stream-json output contract.
 //!
 //! The contract is specified in `docs/notes/stream-json-contract.md`.
-//! This family is pinned to Claude Code 2.1.346, re-measured 2026-12-12 with
+//! This family is pinned to Claude Code 2.1.347, re-measured 2026-12-15 with
 //! an authenticated sandboxed claude-print PTY session. The capture supplied
-//! 39 live transcript records; the committed input/expected pair is sanitized
-//! from those records and preserves their order and record families,
-//! including the live `requestRef`/`serverClassifierRequest` envelope (no
-//! `dataFlowOn` and no assistant `requestId` or `wireToolInputs` this run),
-//! and retains the earlier `session-owner`, `data-flow-records`, and
-//! `tools-used` forwarding cases as history. The input keeps one early blank
-//! line and two trailing blank lines to pin framing and byte-for-byte
-//! forwarding; expected bytes remove only the blank lines. The two golden
-//! errors were generated through the production `emit_error` path and are
-//! checked against it below.
+//! 46 live transcript records; the committed input/expected pair is sanitized
+//! from those records and preserves their order and record families. The
+//! reader forwards the live envelope opaquely, including session-owner,
+//! data-flow-records, tools-used, MCP/deferred-tool, credential, and agent
+//! listing records. The two golden errors were generated through the
+//! production `emit_error` path and are checked against it below.
 
 use std::fs::File;
 use std::io::Write;
@@ -26,15 +22,15 @@ use claude_print::emitter::{
 };
 use claude_print::error::ClaudePrintError;
 
-const INPUT: &str = include_str!("fixtures/stream_json_golden_v2.1.346.input.jsonl");
-const EXPECTED: &str = include_str!("fixtures/stream_json_golden_v2.1.346.expected.jsonl");
-const ERRORS: &str = include_str!("fixtures/stream_json_golden_v2.1.346.errors.jsonl");
+const INPUT: &str = include_str!("fixtures/stream_json_golden_v2.1.347.input.jsonl");
+const EXPECTED: &str = include_str!("fixtures/stream_json_golden_v2.1.347.expected.jsonl");
+const ERRORS: &str = include_str!("fixtures/stream_json_golden_v2.1.347.errors.jsonl");
 const CAPTURE_V233: &str = include_str!("fixtures/transcript_v2.1.233.jsonl");
 
 /// The claude version stamped into the golden error objects — the pinned
 /// version from `docs/notes/claude-contract-probes.md`, in the same
 /// `<x.y.z> (Claude Code)` form `resolve_claude_version` records.
-const GOLDEN_CLAUDE_VERSION: &str = "2.1.346 (Claude Code)";
+const GOLDEN_CLAUDE_VERSION: &str = "2.1.347 (Claude Code)";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
