@@ -1876,6 +1876,15 @@ detection logic never goes stale; only the watcher is installed). Result
 line: `~/.local/state/claude-print/contract-drift-watch/last-result`
 (PASS/DRIFT/INDETERMINATE, the billing-canary state shape); logs:
 `journalctl --user -u claude-print-contract-drift-watch.service`.
+**Event trigger (primary).** Since claudepr-863104e4 the watch is
+event-driven: `claude-print-contract-drift-watch.path` (`PathChanged=` on
+`~/.local/bin/claude`, the installer's symlink flip, and on
+`~/.local/share/claude/versions`) starts the same idempotent service the
+moment a version lands, replacing up to ~24h of detection lag (2.1.347: ~12h).
+The service sleeps 20s first (`ExecStartPre`) because a trigger arriving while
+the oneshot is already running is absorbed, so the run must see the finished
+flip. The daily `.timer` stays as the backstop (missed events, reboots, layout
+changes). Proof without a real update: `touch -h ~/.local/bin/claude`.
 `tests/contract_drift_watch.rs` and `tests/install_contract_drift_watch.rs`
 pin the watcher's exit/filing contract and the installer, so the schedule
 cannot silently detach from this page either. The operator-facing sequence

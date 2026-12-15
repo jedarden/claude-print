@@ -3,6 +3,10 @@ Description=Claude Print contract-drift watch (scheduled §Maintenance detection
 
 [Service]
 Type=oneshot
+# Settle: a versions-dir event can fire mid-download, and a trigger that
+# lands while this oneshot is already running is absorbed, so the run must
+# observe the finished symlink flip rather than race it.
+ExecStartPre=/usr/bin/env sleep 20
 ExecStart=%h/.local/libexec/claude-print/contract-drift-watch.sh
 Environment=CLAUDE_PRINT_CONTRACT_REPO=%h/claude-print
 Environment=PATH=%h/.local/bin:%h/.cargo/bin:/run/current-system/sw/bin:/usr/local/bin:/usr/bin:/bin

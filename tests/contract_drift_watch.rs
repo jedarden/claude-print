@@ -593,6 +593,25 @@ fn units_installer_and_maintenance_doc_stay_wired() {
         );
     }
 
+    // The path unit: event trigger on the symlink flip and the versions dir.
+    let path_unit =
+        fs::read_to_string(repo_path("scripts/claude-print-contract-drift-watch.path")).unwrap();
+    for fragment in [
+        "PathChanged=%h/.local/bin/claude",
+        "PathChanged=%h/.local/share/claude/versions",
+        "Unit=claude-print-contract-drift-watch.service",
+        "WantedBy=paths.target",
+    ] {
+        assert!(
+            path_unit.contains(fragment),
+            "path unit lost wiring fragment: {fragment}\n{path_unit}"
+        );
+    }
+    assert!(
+        service.contains("ExecStartPre=/usr/bin/env sleep"),
+        "service must settle before detecting\n{service}"
+    );
+
     // §Maintenance documents the cadence beside the re-pin checklist.
     let doc = fs::read_to_string(repo_path("docs/notes/claude-contract-probes.md")).unwrap();
     let maintenance = doc
@@ -603,6 +622,7 @@ fn units_installer_and_maintenance_doc_stay_wired() {
         "scripts/contract-drift-watch.sh",
         "scripts/install-contract-drift-watch.sh",
         "claude-print-contract-drift-watch.timer",
+        "claude-print-contract-drift-watch.path",
         "OnCalendar=daily",
         "--unique-ref claude-contract-drift:live-<version>",
         "contract-drift-watch/last-result",

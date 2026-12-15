@@ -311,6 +311,13 @@ fn installed_files(env: &InstallerEnv) -> Vec<InstalledFile> {
                 .join("claude-print-contract-drift-watch.timer"),
             mode: 0o644,
         },
+        InstalledFile {
+            source: "scripts/claude-print-contract-drift-watch.path",
+            destination: env
+                .units_dir()
+                .join("claude-print-contract-drift-watch.path"),
+            mode: 0o644,
+        },
     ]
 }
 
@@ -411,6 +418,11 @@ fn installer_places_the_documented_files_paths_modes_and_unit_contents() {
     assert!(
         reload < enable,
         "daemon-reload must precede enable --now; log: {log:?}"
+    );
+    assert!(
+        log.iter()
+            .any(|l| l == "--user enable --now claude-print-contract-drift-watch.path"),
+        "the path unit must be enabled; log: {log:?}"
     );
     assert!(
         log.iter()

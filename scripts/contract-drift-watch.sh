@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# contract-drift-watch.sh — scheduled contract-drift detection step
+# contract-drift-watch.sh — contract-drift detection step, triggered by the
+# claude-print-contract-drift-watch.path unit when Claude Code is installed
+# (primary) and by the daily .timer (backstop)
 # (docs/notes/claude-contract-probes.md §Maintenance → Scheduled watch;
 # bead claudepr-e6e54313).
 #

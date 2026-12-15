@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Install and enable the daily contract-drift watch
+# Install and enable the contract-drift watch — event-driven via a .path unit
+# (fires when the Claude Code installer flips ~/.local/bin/claude), with the
+# daily timer as backstop
 # (docs/notes/claude-contract-probes.md §Maintenance → Scheduled watch) as a
 # systemd user timer — the billing-canary installer's pattern. Idempotent:
 # re-running restores drifted copies and modes, so rerun it after editing
@@ -46,9 +48,12 @@ install -m 644 "$SCRIPT_DIR/claude-print-contract-drift-watch.service" \
     "$SYSTEMD_USER_DIR/claude-print-contract-drift-watch.service"
 install -m 644 "$SCRIPT_DIR/claude-print-contract-drift-watch.timer" \
     "$SYSTEMD_USER_DIR/claude-print-contract-drift-watch.timer"
+install -m 644 "$SCRIPT_DIR/claude-print-contract-drift-watch.path" \
+    "$SYSTEMD_USER_DIR/claude-print-contract-drift-watch.path"
 
 systemctl --user daemon-reload
 systemctl --user enable --now claude-print-contract-drift-watch.timer
+systemctl --user enable --now claude-print-contract-drift-watch.path
 
 printf '[INFO] Installed and enabled claude-print-contract-drift-watch.timer\n'
 printf '[INFO] Detection reads the checkout pinned by CLAUDE_PRINT_CONTRACT_REPO in the .service unit\n'
@@ -56,3 +61,5 @@ printf '[INFO] Result: %s\n' \
     "${XDG_STATE_HOME:-"$HOME/.local/state"}/claude-print/contract-drift-watch/last-result"
 printf '[INFO] Logs: journalctl --user -u claude-print-contract-drift-watch.service\n'
 systemctl --user list-timers claude-print-contract-drift-watch.timer --no-pager
+printf '[INFO] Installed and enabled claude-print-contract-drift-watch.path (event trigger)\n'
+systemctl --user status claude-print-contract-drift-watch.path --no-pager || true

@@ -1,0 +1,14 @@
+[Unit]
+Description=Trigger the Claude Print contract-drift watch when Claude Code is installed or updated
+
+[Path]
+# The native installer drops each version into versions/<ver> and then
+# repoints the ~/.local/bin/claude symlink: the flip is the moment the new
+# version becomes live. The versions-dir event may fire first and see the
+# CURRENT pin (harmless); the service settles before detecting.
+PathChanged=%h/.local/bin/claude
+PathChanged=%h/.local/share/claude/versions
+Unit=claude-print-contract-drift-watch.service
+
+[Install]
+WantedBy=paths.target
