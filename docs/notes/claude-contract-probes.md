@@ -1,6 +1,6 @@
 # Claude Code Runtime Contract Probes — measured behavior
 
-**Measured against:** `claude` 2.1.350 (`2.1.350 (Claude Code)`), 2026-12-16, on the
+**Measured against:** `claude` 2.1.351 (`2.1.351 (Claude Code)`), 2026-12-16, on the
 claude-print dev host. Probe harness: `scripts/probe-claude-contracts.sh` (merge /
 suppression / single-turn Stop), `scripts/probe-stop-toolallowed.sh` (multi-round
 Stop contract, print mode), `scripts/probe-tui-second-turn.sh` (TUI
@@ -29,7 +29,7 @@ exists for. The runs: merge (P2/P6), suppression (P3), `=none` rejection
 the `--max-turns` cutoff again fired no Stop (T3, exit 1); the permitted-tool
 arms re-measured the multi-round and TUI Stop contracts
 (`probe-stop-toolallowed.sh`, `probe-tui-second-turn.sh` — outcomes recorded
-in §Stop firing contract below). Evidence tables below cite the 2.1.350
+in §Stop firing contract below). Evidence tables below cite the 2.1.351
 re-measurement — the same version the **Measured against:** stamp and the
 active fixtures pin — so the doc body upholds the one-pin invariant the gate
 enforces on the fixtures. Since claudepr-893bfc4e (2026-09-30) that upholding
@@ -147,9 +147,11 @@ claudepr-43ffc2a9, retained as history), and
 `tests/fixtures/claude_contracts_v2.1.348.json` (historical prior pin, measured
 2026-12-15 by claudepr-760fe42c),
 `tests/fixtures/claude_contracts_v2.1.349.json` (historical prior pin, measured
-2026-12-16 by claudepr-5a50527f), and
-`tests/fixtures/claude_contracts_v2.1.350.json` (the active pin, measured
-2026-12-16 by claudepr-1e2725b6).
+2026-12-16 by claudepr-5a50527f),
+`tests/fixtures/claude_contracts_v2.1.350.json` (historical prior pin, measured
+2026-12-16 by claudepr-1e2725b6), and
+`tests/fixtures/claude_contracts_v2.1.351.json` (the active pin, measured
+2026-12-16 by claudepr-270ad45c).
 
 That incident also exposed a design gap that outlived it: the straddle was
 recoverable only because it was *noticed* — an unnoticed one would have
@@ -1115,7 +1117,26 @@ with no `result`, CR, or blank records. The live envelope included
 records. The production reader and emitter generated the sanitized replay
 bytes and error objects.
 
-On 2026-12-16 (claudepr-1e2725b6), all four guarded probes ended
+On 2026-12-16 (claudepr-270ad45c), all four guarded probes ended
+`version-guard: verdict=single-version start=2.1.351 end=2.1.351` against
+one concrete binary. The merge and suppression probes passed and
+`--setting-sources=none` remained rejected. Arm S observed 12 of 12
+concurrent source pairs, with relay first in 8 of 12. Arm D verified an
+errored Bash result and exactly one Stop in each of five completed denied
+runs. Arm T killed all eight overrun firings and completed all four replies
+5.1 s after each Stop-hook start. The dedicated TUI probe recorded one Stop
+per turn with both replies rendered at 0.9 s / 0.9 s; the allowed-tool print
+arm completed with one Stop and a final message beginning `DONE` at exit 0,
+and its TUI arm fired one Stop per turn (29.5 s / 26.0 s). The multi-round
+print run finished with one own Stop; the max-turns cutoff exited 1 with no
+own Stop; the two-source T2 arm recorded two Stops per turn at 34.0 s /
+31.0 s. In the same pinned session an authenticated sandboxed claude-print
+stream-json capture supplied 47 transcript records (byte-identical stdout
+and transcript, no `result`, CR, or blank records). The 2.1.350 sanitized
+family was re-versioned in place.
+
+The prior 2.1.350 run (2026-12-16, claudepr-1e2725b6, historical):
+all four guarded probes ended
 `version-guard: verdict=single-version start=2.1.350 end=2.1.350` against
 one concrete binary. The merge and suppression probes passed and
 `--setting-sources=none` remained rejected. Arm S observed 12 of 12
@@ -1203,23 +1224,22 @@ generated the sanitized replay bytes and error objects.
 
 ## PO-1 / OQ-1 — `--settings` merge: CONFIRMED; firing order: NOT CONTRACTUAL
 
-Evidence (2.1.350; P2: project source + `--settings`; P6: user source +
+Evidence (2.1.351; P2: project source + `--settings`; P6: user source +
 `--settings`; each a real completed `claude -p` turn):
 
 | Run | Event | Firings in order |
 |---|---|---|
-| P2 | SessionStart | relay-settings → project |
+| P2 | SessionStart | project → relay-settings |
 | P2 | Stop | project → relay-settings |
 | P6 | SessionStart | user → relay-settings (project also loaded; its position is not printed by the probe's `user|relay-settings` log filter) |
-| P6 | Stop | relay-settings → user (project also loaded; position not printed) |
+| P6 | Stop | user → relay-settings (project also loaded; position not printed) |
 
 - `--settings <file>` hooks fire **alongside** standard-source hooks — merge,
   not replace. Every loaded source fired on every event. PO-1's
   in-process-merge fallback is not needed.
-- **Order across sources is not a contract.** On 2.1.350 the ordinary pairs
+- **Order across sources is not a contract.** On 2.1.351 the ordinary pairs
   showed every loaded source firing in each event (P2's SessionStart and Stop
-  pairs 2 ms and 2 ms apart; P6 one Stop per source), with start order varying
-  between the runs and events. The prior 2.1.345 run (2026-12-11,
+  pairs 2 ms and 3 ms apart; P6 one Stop per source). The prior 2.1.345 run (2026-12-11,
   claudepr-c93c0909, historical) also showed every loaded source firing,
   with its P2 pairs 2 ms and 2 ms apart. The prior 2.1.337 run (2026-12-05,
   claudepr-335d2f43, historical) also showed every loaded source firing,
@@ -1252,12 +1272,14 @@ Evidence (2.1.350; P2: project source + `--settings`; P6: user source +
   hook sleeping 300 ms and logging start/end; relay hook sleeping 0 ms —
   `scripts/probe-stop-edge-contracts.sh` Arm S) supplies the direct
   concurrency proof a timestamp pair alone cannot. Re-measured against the
-  pinned 2.1.350 on 2026-12-16 (claudepr-1e2725b6; 6 runs × 2 event pairs
+  pinned 2.1.351 on 2026-12-16 (claudepr-270ad45c; 6 runs × 2 event pairs
   in one invocation): the two hooks ran **concurrently in 12 of 12
   pairs** — the relay always started while the project hook's sleep was
   still running (project wall time exceeded 300 ms across the firings, so
   the sleep demonstrably executed), and
-  the relay **started before** the project hook in **6 of 12 pairs**. The
+  the relay **started before** the project hook in **8 of 12 pairs**. The
+  prior 2.1.350 run (2026-12-16, claudepr-1e2725b6, historical) also showed
+  concurrent starts, with relay first in six of twelve pairs. The
   prior 2.1.349 run (2026-12-16, claudepr-5a50527f, historical) also showed
   concurrent starts, with relay first in eight of twelve pairs. The
   prior 2.1.348 run (2026-12-15, claudepr-760fe42c, historical) also showed
@@ -1343,7 +1365,7 @@ Evidence (2.1.350; P2: project source + `--settings`; P6: user source +
   starts and with zero hook firings: `Error processing --setting-sources:
   Invalid setting source: none. Valid options are: user, project, local`.
 The PO-2 fallback spelling is rejected identically by every measured
-version (2.1.270 through 2.1.350); do not adopt it.
+version (2.1.270 through 2.1.351); do not adopt it.
   (Side observation: `--allowedTools` consumes a variadic value list — pass it
   as `--allowedTools=Bash` or it will swallow a following positional prompt.)
 
@@ -1352,7 +1374,7 @@ version (2.1.270 through 2.1.350); do not adopt it.
 `docs/notes/hook-design.md` §Relay Hook configures both relay hooks with
 `"timeout": 10` and states Claude Code "does not wait beyond the 10s timeout"
 — a claim the merge/suppression/Stop pins above did not cover. Measured
-directly against the pinned 2.1.350 on 2026-12-16 (claudepr-1e2725b6; Arm T
+directly against the pinned 2.1.351 on 2026-12-16 (claudepr-270ad45c; Arm T
 of `scripts/probe-stop-edge-contracts.sh`, added 2026-09-26,
 claudepr-352cf1df, re-run natively here in the same pinned session as the
 rest of the re-pin — the contract's first measurement, against the pinned
@@ -1363,14 +1385,16 @@ claude-print's isolation-mode shape) was configured with a per-hook
 `"timeout": 5` while its script slept 30 s, wired on SessionStart and Stop,
 across 4 real single-turn runs (one invocation):
 
-| Signal | Result (2.1.350, 2026-12-16) |
+| Signal | Result (2.1.351, 2026-12-16) |
 |---|---|
 | Hook killed before its sleep finished — `end` line never logged after `start` | **8/8** event firings (4 SessionStart + 4 Stop) |
 | Session proceeds — claude exit code | **4/4** runs exit 0 |
 | Session proceeds — reply rendered | 4/4 runs (`reply-contains-OK` 4/4) |
 | claude process exit − Stop hook start | **5.1 s** in each of 4 runs (4/4) — the configured 5 s timeout, not the 30 s sleep |
 
-The prior 2.1.349 run (2026-12-16, claudepr-5a50527f, historical — one
+The prior 2.1.350 run (2026-12-16, claudepr-1e2725b6, historical — one
+invocation, eight of eight firings killed, four of four sessions exit 0 with
+replies at 5.1 s), the prior 2.1.349 run (2026-12-16, claudepr-5a50527f, historical — one
 invocation, eight of eight firings killed, four of four sessions exit 0 with
 replies at 5.1 s), the prior 2.1.348 run (2026-12-15, claudepr-760fe42c,
 historical — one invocation, eight of eight firings killed, four of four
@@ -1440,13 +1464,13 @@ Conclusions:
 ## Stop firing contract — single-turn baseline
 
 Every completed single-turn `claude -p` run (P1, P2, P3, P4, P6: no tool use)
-fired **exactly one Stop per loaded source** (e.g. 2.1.350 P6: user and
+fired **exactly one Stop per loaded source** (e.g. 2.1.351 P6: user and
 relay Stop hooks each fired once, with the project source also loaded (its
 firings sit outside the probe's `user|relay-settings` log filter); P3:
 relay Stop only). No run produced
 zero Stops; no run produced more than one Stop per source — re-verified
 unchanged on 2.1.281, 2.1.282, 2.1.287, 2.1.288, 2.1.289, 2.1.290, 2.1.292,
-2.1.296, 2.1.300, 2.1.301, 2.1.302, 2.1.303, 2.1.307, 2.1.308, 2.1.309, 2.1.311, 2.1.312, 2.1.316, 2.1.317, 2.1.318, 2.1.321, 2.1.322, 2.1.323, 2.1.325, 2.1.326, 2.1.327, 2.1.330, 2.1.331, 2.1.332, 2.1.333, 2.1.336, 2.1.337, 2.1.345, 2.1.346, 2.1.347, 2.1.348, and 2.1.349 (historical), whose fixtures pin the count at 1 per loaded source; the active 2.1.350 fixture carries the current measurement.
+2.1.296, 2.1.300, 2.1.301, 2.1.302, 2.1.303, 2.1.307, 2.1.308, 2.1.309, 2.1.311, 2.1.312, 2.1.316, 2.1.317, 2.1.318, 2.1.321, 2.1.322, 2.1.323, 2.1.325, 2.1.326, 2.1.327, 2.1.330, 2.1.331, 2.1.332, 2.1.333, 2.1.336, 2.1.337, 2.1.345, 2.1.346, 2.1.347, 2.1.348, 2.1.349, and 2.1.350 (historical), whose fixtures pin the count at 1 per loaded source; the active 2.1.351 fixture carries the current measurement.
 
 ## Stop firing contract — multi-round tool use, TUI turns, cutoffs
 
@@ -1459,9 +1483,9 @@ allowlist alone did not deny Bash, so those counts do not establish the
 degraded-path contract. The completed-turn contract was measured with tools
 actually permitted
 (`scripts/probe-stop-toolallowed.sh`, `scripts/probe-tui-second-turn.sh`);
-counts and timings below are the 2.1.350 run — the active pin. Arm D now
+counts and timings below are the 2.1.351 run — the active pin. Arm D now
 installs a command-specific Bash deny rule and verifies an errored Bash result
-in each transcript. Its 2.1.350 re-measurement verified 5 of 5 denied-scenario
+in each transcript. Its 2.1.351 re-measurement verified 5 of 5 denied-scenario
 runs — every run exited 0, verified an errored Bash result, and fired exactly
 one Stop. No completed run fired
 ≠1 Stop. See the hazard note
@@ -1470,17 +1494,17 @@ below the table. Measured scenarios:
 | Scenario | Stop firings | Evidence |
 |---|---|---|
 | Single-turn `claude -p`, no tools | 1 per loaded source | P1–P6 (above) |
-| `claude -p`, two sequential permitted Bash rounds (`--allowedTools=Bash`) | **1**, at the turn's true end | one firing, `last_assistant_message: "DONE"`, `stop_hook_active: false`, single session id |
-| `claude -p`, tool calls permission-denied (degraded, explicit Bash deny) | **1** | Arm D (2.1.350, 2026-12-16): 5/5 denied-scenario runs verified an errored Bash result, every run exited 0, and every run fired exactly one Stop (`stop_hook_active: false`); the historical 2.1.270 hazard — one extra Stop in 1 of 2 runs — did not reproduce (the 2.1.349 run, historical, verified 5 of 5 across one invocation; the 2.1.348 run, historical, verified 5 of 5 across one invocation; the 2.1.347 run, historical, verified 5 of 5 across one invocation; the 2.1.345 run, historical, verified 5 of 5 across one invocation; the 2.1.337 run, historical, verified 5 of 5 across one invocation; the 2.1.336 run, historical, verified 5 of 5 across one invocation; the 2.1.333 run, historical, verified 5 of 5 across one invocation; the 2.1.332 run, historical, verified 5 of 5 across one invocation; the 2.1.331 run, historical, verified 5 of 5 across one invocation; the 2.1.330 run, historical, verified 5 of 5 across one invocation; the 2.1.326 run, historical, verified 5 of 5 across one invocation; the 2.1.325 run, historical, verified 5 of 5 across one invocation; the 2.1.323 run, historical, verified 5 of 5 across one invocation; the 2.1.312 run, historical, verified 6 of 10 across two invocations; the 2.1.311 run, historical, verified 5 of 5 across one invocation; the 2.1.309 run, historical, verified 5 of 10 across two invocations; the 2.1.307 run, historical, verified 10 of 15 across three invocations; the 2.1.308 run, historical, verified 8 of 10 across two) |
-| TUI, turn 1 (plain reply) | **1** | firing + reply both observed (2.1 s) |
-| TUI, turn 2 in the same session (plain reply) | **1** | firing + reply both observed (2.1 s); TUI status line showed `(running Stop hook)` |
+| `claude -p`, two sequential permitted Bash rounds (`--allowedTools=Bash`) | **1**, at the turn's true end | one firing, `last_assistant_message` beginning `DONE`, `stop_hook_active: false`, single session id |
+| `claude -p`, tool calls permission-denied (degraded, explicit Bash deny) | **1** | Arm D (2.1.351, 2026-12-16): 5/5 denied-scenario runs verified an errored Bash result, every run exited 0, and every run fired exactly one Stop (`stop_hook_active: false`); the historical 2.1.270 hazard — one extra Stop in 1 of 2 runs — did not reproduce (the 2.1.350 run, historical, verified 5 of 5 across one invocation; the 2.1.349 run, historical, verified 5 of 5 across one invocation; the 2.1.348 run, historical, verified 5 of 5 across one invocation; the 2.1.347 run, historical, verified 5 of 5 across one invocation; the 2.1.345 run, historical, verified 5 of 5 across one invocation; the 2.1.337 run, historical, verified 5 of 5 across one invocation; the 2.1.336 run, historical, verified 5 of 5 across one invocation; the 2.1.333 run, historical, verified 5 of 5 across one invocation; the 2.1.332 run, historical, verified 5 of 5 across one invocation; the 2.1.331 run, historical, verified 5 of 5 across one invocation; the 2.1.330 run, historical, verified 5 of 5 across one invocation; the 2.1.326 run, historical, verified 5 of 5 across one invocation; the 2.1.325 run, historical, verified 5 of 5 across one invocation; the 2.1.323 run, historical, verified 5 of 5 across one invocation; the 2.1.312 run, historical, verified 6 of 10 across two invocations; the 2.1.311 run, historical, verified 5 of 5 across one invocation; the 2.1.309 run, historical, verified 5 of 10 across two invocations; the 2.1.307 run, historical, verified 10 of 15 across three invocations; the 2.1.308 run, historical, verified 8 of 10 across two) |
+| TUI, turn 1 (plain reply) | **1** | firing + reply both observed (0.9 s) |
+| TUI, turn 2 in the same session (plain reply) | **1** | firing + reply both observed (0.9 s); TUI status line showed `(running Stop hook)` |
 | `claude -p` cut off by `--max-turns 2` mid-task | **0** | exit code 1, zero firings across the run |
 
-*(Timings in the table above are the 2.1.350 measurement. Full 2.1.350
-evidence: Arm P — `--allowedTools=Bash` completed both sequential Bash commands, final message `DONE`, exit 0, and one Stop fired,
+*(Timings in the table above are the 2.1.351 measurement. Full 2.1.351
+evidence: Arm P — `--allowedTools=Bash` completed both sequential Bash commands, final message beginning `DONE`, exit 0, and one Stop fired,
 `stop_hook_active: false`, single session id; T1 — completed (exit 0) with
 exactly one firing of its own (the probe's per-arm print is the shared log's
-  cumulative project count); TUI turns — 1 Stop each, 2.1 s / 2.1 s
+  cumulative project count); TUI turns — 1 Stop each, 0.9 s / 0.9 s
 (probe-tui-second-turn, verdict "once-per-turn confirmed", both replies
 rendered); cutoff
 (T3) — 0 own firings, exit 1. The same-day 2.1.281 run (measured hours before
@@ -1637,9 +1661,11 @@ TUI turns, 30.0 s / 26.0 s on its allowed-tool TUI arm, and 35.5 s / 31.0 s on
 T2 — per-version numbers live in the historical fixture.)
 (the original 2.1.349 run (historical) had measured 0.9 s / 0.9 s for its plain
 TUI turns, 31.0 s / 26.0 s on its allowed-tool TUI arm, and 35.5 s / 31.0 s on
-T2 — per-version numbers live in the historical fixture.) The active 2.1.350 probe-claude-contracts T2 observed two Stops for two loaded
-sources on each completed turn (36.0 s / 31.5 s), and the dedicated
-probe-tui-second-turn.sh run completed both plain turns (2.1 s / 2.1 s).)*
+T2 — per-version numbers live in the historical fixture.)
+(the original 2.1.350 run (historical) had measured 2.1 s / 2.1 s for its plain
+TUI turns — per-version numbers live in the historical fixture.) The active 2.1.351 probe-claude-contracts T2 observed two Stops for two loaded
+sources on each completed turn (34.0 s / 31.0 s), and the dedicated
+probe-tui-second-turn.sh run completed both plain turns (0.9 s / 0.9 s).)*
 
 Conclusions:
 
@@ -1657,11 +1683,13 @@ Conclusions:
   `--dangerously-skip-permissions`): on headless runs where the model's tool
   calls are permission-denied, an extra Stop firing was observed once (2
   firings for one prompt — a 2.1.270 measurement, historical).
-  **Re-measured against the pinned 2.1.350 on 2026-12-16** (claudepr-1e2725b6,
+  **Re-measured against the pinned 2.1.351 on 2026-12-16** (claudepr-270ad45c,
   `scripts/probe-stop-edge-contracts.sh` Arm D): its 5 denied-scenario runs
   all contained an errored Bash result, exited 0, and had
   `stop_hook_active: false` on every firing — **every run fired exactly one
   Stop**; the hazard did not reproduce. The
+  prior pin 2.1.350 (claudepr-1e2725b6, 2026-12-16,
+  historical: 5 of 5 verified across one invocation), the
   prior pin 2.1.349 (claudepr-5a50527f, 2026-12-16,
   historical: 5 of 5 verified across one invocation), the
   prior pin 2.1.345 (claudepr-c93c0909, 2026-12-11,
@@ -1713,7 +1741,7 @@ Conclusions:
   permission-denied paths ever become a supported mode.
 
 (first filled in by the claudepr-6ef2541c probe run against 2.1.270; the
-counts and timings above are re-cited from the 2.1.350 re-measurement — see
+counts and timings above are re-cited from the 2.1.351 re-measurement — see
 plan.md §Stop Poller for the concluded contract)
 
 ## Reproducing
