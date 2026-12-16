@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Pinned by** | `tests/stream_json_contract.rs` against the `tests/fixtures/stream_json_golden_v2.1.348.{input,expected,errors}.jsonl` triple |
+| **Pinned by** | `tests/stream_json_contract.rs` against the `tests/fixtures/stream_json_golden_v2.1.349.{input,expected,errors}.jsonl` triple |
 | **Implementation** | `src/emitter.rs` (the reader thread: `spawn_stream_json_reader_bound_to`, `tail_loop`, `StreamJsonHandle`), spawned and drained by `src/session.rs`; error objects by `emit_error` |
 | **Summarized by** | `docs/notes/output-format-contracts.md` §`stream-json` mode and the README — this document is the normative deep-dive; where they differ, this document wins |
-| **Provenance** | bead claudepr-6b587922 (2026-09-25); binding design bead claudepr-a927ec0c; first-output credit bead claudepr-33fdf4ed; historical re-pins through 2.1.347 are retained above; re-measured and re-pinned to 2.1.348 by claudepr-760fe42c (2026-12-15; 47-record authenticated capture, the 2.1.347 sanitized family re-versioned in place and replayed through the real reader/emitter path) |
+| **Provenance** | bead claudepr-6b587922 (2026-09-25); binding design bead claudepr-a927ec0c; first-output credit bead claudepr-33fdf4ed; historical re-pins through 2.1.348 are retained above; re-measured and re-pinned to 2.1.349 by claudepr-5a50527f (2026-12-16; 47-record authenticated capture, the 2.1.348 sanitized family re-versioned in place and replayed through the real reader/emitter path) |
 
 This note is the normative definition of what `--output-format stream-json`
 writes to stdout: the framing of each line, which records are forwarded and
@@ -18,10 +18,10 @@ or synthesized byte surfaces as a diff in review, not as silent drift.
 
 The golden fixtures are version-pinned like the transcript captures
 (`tests/fixtures/transcript_v2.1.*.jsonl`). The active family is
-`v2.1.348`, and its synthesized errors stamp `2.1.348 (Claude Code)`.
-An authenticated sandboxed claude-print PTY capture on 2026-12-15
-(claudepr-760fe42c) supplied 47 transcript records from the pinned 2.1.348
-binary (same record families as the 2.1.347 capture; two more attachment records, one fewer api-request-blob; the committed family is the 46-record 2.1.347 sanitization re-versioned in place); live stdout was byte-identical to the transcript, with no CR or blank
+`v2.1.349`, and its synthesized errors stamp `2.1.349 (Claude Code)`.
+An authenticated sandboxed claude-print PTY capture on 2026-12-16
+(claudepr-5a50527f) supplied 47 transcript records from the pinned 2.1.349
+binary (same per-type record counts as the 2.1.348 capture; the committed family is the 46-record 2.1.348 sanitization re-versioned in place); live stdout was byte-identical to the transcript, with no CR or blank
 records. The live envelope included `session-owner`, `tools-used`,
 `mcp_instructions_delta`, `deferred_tools_record`, `credential_org`,
 `agent_listing_delta`, and `data-flow-records`; these are forwarded opaquely
