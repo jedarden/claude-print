@@ -1099,7 +1099,7 @@ fn dangerously_skip_permissions_flag_appears_exactly_once_when_passed() {
 // Isolation mode forwards `--setting-sources=`, so the child loads none of the
 // user's settings — including the `skipDangerousModePermissionPrompt`
 // acknowledgement that keeps `--dangerously-skip-permissions` from rendering
-// its bypass-warning dialog. Real claude 2.1.349 renders that dialog LATE
+// its bypass-warning dialog. Real claude 2.1.350 renders that dialog LATE
 // (measured well past the startup sequencer's 400 ms idle fallback), with
 // "No, exit" highlighted by default, and whichever Enter arrives next — the
 // idle fallback's bare CR, or the injected prompt's trailing CR once the
