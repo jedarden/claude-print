@@ -1,12 +1,12 @@
 //! Golden compatibility tests for the stream-json output contract.
 //!
 //! The contract is specified in `docs/notes/stream-json-contract.md`.
-//! This family is pinned to Claude Code 2.1.351, re-measured 2026-12-16 with
+//! This family is pinned to Claude Code 2.1.352, re-measured 2026-12-17 with
 //! an authenticated sandboxed claude-print PTY session. The capture supplied
-//! 47 live transcript records; the committed input/expected pair is the
-//! sanitized 2.1.350 family (46 records) re-versioned in place — the live
-//! capture carried the same record families — and preserves their order. The
-//! reader forwards the live envelope opaquely, including session-owner,
+//! 47 live transcript records; the committed input/expected pair carries the
+//! sanitized 2.1.351 family plus the newly observed instructions attachment,
+//! and preserves the live record order. The reader forwards the live envelope
+//! opaquely, including session-owner,
 //! data-flow-records, tools-used, MCP/deferred-tool, credential, and agent
 //! listing records. The two golden errors were generated through the
 //! production `emit_error` path and are checked against it below.
@@ -23,15 +23,15 @@ use claude_print::emitter::{
 };
 use claude_print::error::ClaudePrintError;
 
-const INPUT: &str = include_str!("fixtures/stream_json_golden_v2.1.351.input.jsonl");
-const EXPECTED: &str = include_str!("fixtures/stream_json_golden_v2.1.351.expected.jsonl");
-const ERRORS: &str = include_str!("fixtures/stream_json_golden_v2.1.351.errors.jsonl");
+const INPUT: &str = include_str!("fixtures/stream_json_golden_v2.1.352.input.jsonl");
+const EXPECTED: &str = include_str!("fixtures/stream_json_golden_v2.1.352.expected.jsonl");
+const ERRORS: &str = include_str!("fixtures/stream_json_golden_v2.1.352.errors.jsonl");
 const CAPTURE_V233: &str = include_str!("fixtures/transcript_v2.1.233.jsonl");
 
 /// The claude version stamped into the golden error objects — the pinned
 /// version from `docs/notes/claude-contract-probes.md`, in the same
 /// `<x.y.z> (Claude Code)` form `resolve_claude_version` records.
-const GOLDEN_CLAUDE_VERSION: &str = "2.1.351 (Claude Code)";
+const GOLDEN_CLAUDE_VERSION: &str = "2.1.352 (Claude Code)";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
