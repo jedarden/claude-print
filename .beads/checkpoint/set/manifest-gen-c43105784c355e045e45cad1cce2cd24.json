@@ -1,5 +1,5 @@
 {
-  "attempt_outcome_count": 3009,
+  "attempt_outcome_count": 3010,
   "bounds": {
     "record_inline": 65536,
     "seg_seal": 65536,
@@ -7,11 +7,11 @@
     "shard_split": 98304,
     "shard_target": 32768
   },
-  "created_at": "2026-12-17T19:01:15.97981767Z",
-  "event_count": 27271,
+  "created_at": "2026-12-17T19:13:22.948093769Z",
+  "event_count": 27274,
   "format": "checkpoint-set-v2",
   "issue_count": 1972,
-  "max_local_ingestion_sequence": 27271,
+  "max_local_ingestion_sequence": 27274,
   "profile": "native-v1",
   "receipt_count": 0,
   "redaction_record_count": 0,
@@ -6201,13 +6201,13 @@
       "sha256": "dd204a58b2eaa4b2b1173c3f1d0d3a38bf94d37538c8c541ab0a0214294ba72d"
     },
     {
-      "byte_length": 41677,
+      "byte_length": 43824,
       "class": "issue",
       "has_oversize_records": false,
-      "path": "set/shard/30a6b8657bf52ec42b32defbd37c5984de651e90aad6f68b294fc31db61b73e8.jsonl",
+      "path": "set/shard/1ca48fc456c36fb207c1c89143f40a4291cd1c605fd035d41efa73dce019f10e.jsonl",
       "prefix": "claudepr-fc",
       "record_count": 12,
-      "sha256": "30a6b8657bf52ec42b32defbd37c5984de651e90aad6f68b294fc31db61b73e8"
+      "sha256": "1ca48fc456c36fb207c1c89143f40a4291cd1c605fd035d41efa73dce019f10e"
     },
     {
       "byte_length": 29358,
@@ -6282,13 +6282,13 @@
       "sha256": "9ed54597527fa7be3a70cd468caf40e991e2bbb1e715da356fceb6459f4f6a37"
     },
     {
-      "byte_length": 6545,
+      "byte_length": 7247,
       "class": "attempt_outcome",
       "has_oversize_records": false,
-      "path": "set/shard/6ce20bd12271e18956f70519dddf1acd2cbb9fca7c23c4b9d6f8475523174b0b.jsonl",
+      "path": "set/shard/52c255fc1bc56e9d7e4a694e1792b241b6184979ef7b4bd1dcc0f82ff1dd616d.jsonl",
       "prefix": "ao-05",
-      "record_count": 10,
-      "sha256": "6ce20bd12271e18956f70519dddf1acd2cbb9fca7c23c4b9d6f8475523174b0b"
+      "record_count": 11,
+      "sha256": "52c255fc1bc56e9d7e4a694e1792b241b6184979ef7b4bd1dcc0f82ff1dd616d"
     },
     {
       "byte_length": 10542,
@@ -8541,11 +8541,11 @@
       "sha256": "90cde5a6e4e5d4fbee7f1ae61a5b7c96c5106940cce675aad569e72822e40bf0"
     }
   ],
-  "snapshot_sequence": 27271,
+  "snapshot_sequence": 27274,
   "store_uuid": "cb377cc4-f2bd-782f-9ddf-a81ad2d5e589",
   "tail": {
-    "byte_length": 62009,
-    "event_count": 118,
+    "byte_length": 64783,
+    "event_count": 121,
     "has_oversize_records": false,
     "origin_range": {
       "first": [
@@ -8554,15 +8554,15 @@
       ],
       "last": [
         "cb377cc4-f2bd-782f-9ddf-a81ad2d5e589",
-        27271
+        27274
       ]
     },
-    "path": "set/seg/b49715f0b723c32df89bc519525cefd7cb210822d0bbde283d936cf008868350.jsonl",
+    "path": "set/seg/a2eddfcdd1ec3b9f0cbaf5429756d6ae2f82304d743173b67b821f10dc0056f9.jsonl",
     "sequence_range": [
       27154,
-      27271
+      27274
     ],
-    "sha256": "b49715f0b723c32df89bc519525cefd7cb210822d0bbde283d936cf008868350"
+    "sha256": "a2eddfcdd1ec3b9f0cbaf5429756d6ae2f82304d743173b67b821f10dc0056f9"
   },
-  "total_record_count": 32252
+  "total_record_count": 32256
 }
