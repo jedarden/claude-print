@@ -1,10 +1,10 @@
 //! Golden compatibility tests for the stream-json output contract.
 //!
 //! The contract is specified in `docs/notes/stream-json-contract.md`.
-//! This family is pinned to Claude Code 2.1.357, re-measured 2026-12-22 with
+//! This family is pinned to Claude Code 2.1.358, re-measured 2026-12-25 with
 //! an authenticated sandboxed claude-print PTY session. The capture supplied
 //! 52 live transcript records; the committed input/expected pair carries the
-//! sanitized 2.1.356 family re-versioned (the capture emitted every retained
+//! sanitized 2.1.357 family re-versioned (the capture emitted every retained
 //! forwarding case this run) and preserves the live record order. The reader forwards the live envelope
 //! opaquely, including session-owner,
 //! data-flow-records, tools-used, MCP/deferred-tool, credential, and agent
@@ -23,15 +23,15 @@ use claude_print::emitter::{
 };
 use claude_print::error::ClaudePrintError;
 
-const INPUT: &str = include_str!("fixtures/stream_json_golden_v2.1.357.input.jsonl");
-const EXPECTED: &str = include_str!("fixtures/stream_json_golden_v2.1.357.expected.jsonl");
-const ERRORS: &str = include_str!("fixtures/stream_json_golden_v2.1.357.errors.jsonl");
+const INPUT: &str = include_str!("fixtures/stream_json_golden_v2.1.358.input.jsonl");
+const EXPECTED: &str = include_str!("fixtures/stream_json_golden_v2.1.358.expected.jsonl");
+const ERRORS: &str = include_str!("fixtures/stream_json_golden_v2.1.358.errors.jsonl");
 const CAPTURE_V233: &str = include_str!("fixtures/transcript_v2.1.233.jsonl");
 
 /// The claude version stamped into the golden error objects — the pinned
 /// version from `docs/notes/claude-contract-probes.md`, in the same
 /// `<x.y.z> (Claude Code)` form `resolve_claude_version` records.
-const GOLDEN_CLAUDE_VERSION: &str = "2.1.357 (Claude Code)";
+const GOLDEN_CLAUDE_VERSION: &str = "2.1.358 (Claude Code)";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
